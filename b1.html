@@ -65,8 +65,10 @@ svg text{fill:var(--mu);font-size:11px}
  <div class="row opts">
   <div class="row" id="durs"></div>
   <button id="accBtn"></button>
+  <button id="sayBtn"></button>
  </div>
  <div class="row" style="margin-top:16px"><button class="pri" id="start">Commencer</button><span class="mu" id="best"></span></div>
+ <div id="voiceCard" style="margin-top:22px"></div>
 </section>
 
 <section id="run" class="card hide">
@@ -89,6 +91,52 @@ svg text{fill:var(--mu);font-size:11px}
 
 <script>
 const $=id=>document.getElementById(id);
+/* ---------- French voice: picks a female French (France) voice, lets you change it ---------- */
+const hasSpeech='speechSynthesis' in window;
+const VKEY='frenchvoice.v1';
+let VS;try{VS=JSON.parse(localStorage.getItem(VKEY))||{};}catch(e){VS={};}
+VS.rate=VS.rate||0.85;
+const vsave=()=>{try{localStorage.setItem(VKEY,JSON.stringify(VS));}catch(e){}};
+// Best first. Names from the readium voice list (github.com/readium/speech).
+const FEM_FR=[/Vivienne/i,/Denise/i,/Eloise/i,/^Google français$/i,/Google français 4/i,/Google français 2/i,/Google français 1\b/i,/fr-fr-x-frc/i,/fr-fr-x-fra/i,/fr-fr-x-vlf/i,/Audrey/i,/Aur[ée]lie/i,/^Marie\b/i,/Julie/i,/Hortens?ce/i];
+const FEM_OTHER=/Charline|Ariane|Sylvie|Aude\b|Chantal|Am[ée]lie|Caroline|fr-ca-x-caa|fr-ca-x-cac/i;
+const MALE=/Thomas|Nicolas|Remy|Henri|Gerard|Fabrice|Antoine|\bJean\b|Thierry|\bPaul\b|Claude|Guillaume|Jacques|Daniel|fr-fr-x-frd|fr-fr-x-frb|fr-ca-x-cab|fr-ca-x-cad|Google français [35]/i;
+const vGender=v=>FEM_FR.some(r=>r.test(v.name))||FEM_OTHER.test(v.name)?'female':MALE.test(v.name)?'male':'';
+const vRegion=v=>{const l=v.lang.replace('_','-').toUpperCase();return l.endsWith('-FR')?'France':l.endsWith('-CA')?'Canada':l.endsWith('-BE')?'Belgium':l.endsWith('-CH')?'Switzerland':l;};
+function vRank(v){
+ const good=/Enhanced|Premium|Natural|Online/i.test(v.name)?-.5:0;
+ const i=FEM_FR.findIndex(r=>r.test(v.name));if(i>=0)return i+good;
+ const g=vGender(v),fr=/-FR$/i.test(v.lang.replace('_','-'));
+ if(fr&&g==='female')return 40+good;if(fr&&!g)return 50+good;if(g==='female')return 60+good;if(fr)return 80+good;return 90+good;
+}
+let FV=null,FRV=[];
+function loadVoices(){
+ if(!hasSpeech)return;
+ FRV=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>vRank(a)-vRank(b));
+ FV=(VS.name&&FRV.find(v=>v.name===VS.name))||FRV[0]||null;
+ if(window.onVoices)window.onVoices();
+}
+if(hasSpeech){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices);setTimeout(loadVoices,600);}
+function speak(t){
+ if(!hasSpeech)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\s([?!:;])/g,'$1'));u.lang=FV?FV.lang:'fr-FR';if(FV)u.voice=FV;u.rate=VS.rate;speechSynthesis.speak(u);}catch(e){}
+}
+function voicePanel(el){
+ if(!el)return;
+ if(!hasSpeech){el.innerHTML='<h2>Voice</h2><p class="mu">This browser can\'t speak. Use Chrome, Edge or Safari.</p>';return;}
+ const tip=`<p class="mu" style="font-size:13px;margin:10px 0 0">Best options: <b>Microsoft Edge</b> has the most natural French voices (Denise, Vivienne). <b>Chrome</b> has "Google français". On a Mac you can also add <b>Audrey</b> or <b>Aurélie</b>: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → French. Safari doesn't always pick up downloaded voices, so Chrome or Edge is safer.</p>`;
+ if(!FRV.length){el.innerHTML=`<h2>Voice</h2><p class="mu">No French voice found on this device yet.</p>${tip}`;return;}
+ const lab=v=>`${v.name.replace(/^Microsoft /,'').replace(/ - French.*| Online \(Natural\).*/,'')} · ${vRegion(v)}${vGender(v)?' · '+vGender(v):''}${v===FRV[0]?' · best here':''}`;
+ el.innerHTML=`<h2>Voice</h2>
+ <div class="row"><select id="vSel" aria-label="French voice">${FRV.map((v,i)=>`<option value="${i}"${v===FV?' selected':''}>${lab(v).replace(/</g,'&lt;')}</option>`).join('')}</select>
+ <span class="row" id="vRate">${[[.7,'Slow'],[.85,'Normal'],[1,'Natural speed']].map(([r,l])=>`<button data-r="${r}" aria-pressed="${VS.rate===r}">${l}</button>`).join('')}</span>
+ <button id="vTest">Test</button></div>
+ ${FV&&vGender(FV)!=='female'?'<p style="color:var(--y);font-size:13px;margin:10px 0 0">No female French voice on this device, so this one is the closest. See below.</p>':''}${tip}`;
+ el.querySelector('#vSel').onchange=e=>{FV=FRV[+e.target.value];VS.name=FV.name;vsave();speak('Bonjour ! Je suis ravie de vous aider.');voicePanel(el);};
+ el.querySelector('#vRate').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;VS.rate=+b.dataset.r;vsave();voicePanel(el);speak('Bonjour, ça va ?');};
+ el.querySelector('#vTest').onclick=()=>speak('Bonjour ! Comment ça va ? Je m\'appelle Claire, et j\'habite à Paris.');
+}
+
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const P=['je','tu','il','nous','vous','ils'];
 const END={pres_er:['e','es','e','ons','ez','ent'],pres_ir:['is','is','it','issons','issez','issent'],pres_re:['s','s','','ons','ez','ent'],
@@ -155,7 +203,7 @@ const VOC={
 
 const KEY='frenchdrill.v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
-S.mode=S.mode||'conj';S.tenses=S.tenses||['présent','passé composé','imparfait','futur simple'];S.vset=S.vset||'Irregular';S.themes=S.themes||Object.keys(VOC);S.dur=S.dur||120;S.strict=!!S.strict;S.hist=S.hist||{};
+S.mode=S.mode||'conj';S.tenses=S.tenses||['présent','passé composé','imparfait','futur simple'];S.vset=S.vset||'Irregular';S.themes=S.themes||Object.keys(VOC);S.dur=S.dur||120;S.strict=!!S.strict;S.hist=S.hist||{};if(S.say===undefined)S.say=true;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const keyOf=()=>S.mode+'_'+S.dur;
 const norm=(s,strict)=>{s=s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim().replace(/\s*'\s*/g,"'");return strict?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
@@ -168,6 +216,7 @@ function drawMenu(){
  $('themes').innerHTML=Object.keys(VOC).map(t=>`<button data-th="${t}" aria-pressed="${S.themes.includes(t)}">${t}</button>`).join('');
  $('durs').innerHTML=[60,120,180,0].map(d=>`<button data-d="${d}" aria-pressed="${S.dur===d}">${d?d/60+' min':'No timer'}</button>`).join('');
  $('accBtn').textContent=S.strict?'Accents: must be right':'Accents: forgiven (but shown)';
+ $('sayBtn').textContent=S.say?'Sound: on':'Sound: off';voicePanel($('voiceCard'));
  const h=S.hist[keyOf()]||[];$('best').textContent=h.length?`Best ${Math.max(...h)} · last ${h[h.length-1]}`:'';
 }
 const tog=(arr,x)=>{const n=arr.includes(x)?arr.filter(y=>y!==x):[...arr,x];return n.length?n:[x];};
@@ -178,6 +227,8 @@ $('vsets').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.vset=b.datas
 $('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(b){S.themes=tog(S.themes,b.dataset.th);save();drawMenu();}};
 $('durs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.dur=+b.dataset.d;save();drawMenu();}};
 $('accBtn').onclick=()=>{S.strict=!S.strict;save();drawMenu();};
+$('sayBtn').onclick=()=>{S.say=!S.say;save();drawMenu();};
+window.onVoices=()=>{if(!$('menu').classList.contains('hide'))voicePanel($('voiceCard'));};
 const show=id=>['menu','run','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
 
 $('acc').innerHTML=['é','è','ê','à','â','ç','ù','û','î','ï','ô','ë','œ'].map(c=>`<button type="button" data-a="${c}">${c}</button>`).join('');
@@ -189,7 +240,7 @@ function next(){
  if(S.mode==='conj'){
   const v=pick(VSETS[S.vset]),t=pick(S.tenses),i=Math.floor(Math.random()*6),F=forms(v);
   const pr=t==='subjonctif'?(i===0?'que je':i===2?"qu'il":i===5?"qu'ils":'que '+P[i]):P[i];
-  R.cur={q:`${v} · ${pr}`,ctx:`${t}${t==='passé composé'?' (auxiliary + participle)':''} · ${F.en}`,ok:F[t][i],show:F[t][i][0],label:`${v}, ${t}, ${pr}`};
+  R.cur={spk:(/^(je|que je)$/.test(pr)&&/^[aeiouéèêh]/i.test(F[t][i][0])?pr.replace(/je$/,"j'")+F[t][i][0]:pr.replace(/^il$/,'il').replace(/^ils$/,'ils')+' '+F[t][i][0]),q:`${v} · ${pr}`,ctx:`${t}${t==='passé composé'?' (auxiliary + participle)':''} · ${F.en}`,ok:F[t][i],show:F[t][i][0],label:`${v}, ${t}, ${pr}`};
  }else{
   const th=pick(S.themes),[en,fr]=pick(VOC[th]),ok=Array.isArray(fr)?fr:[fr];
   R.cur={q:en,ctx:th,ok,show:ok[0],label:en};
@@ -203,6 +254,7 @@ function start(){
 function tick(){const l=Math.max(0,Math.ceil((R.end-Date.now())/1000));$('time').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(l<=0)finish();}
 function check(){
  const v=$('ans').value;if(!v.trim())return;R.n++;
+ if(S.say)speak(R.cur.spk||R.cur.show);
  const exact=R.cur.ok.some(o=>norm(o,true)===norm(v,true)),loose=R.cur.ok.some(o=>norm(o,false)===norm(v,false));
  if(exact||(!S.strict&&loose)){R.score++;$('score').textContent=R.score;$('flash').className='flash good';$('flash').textContent=exact?'':`Accent: ${R.cur.show}`;$('ans').classList.add('ok');setTimeout(next,exact?120:900);}
  else{R.miss.push({l:R.cur.label,a:R.cur.show,y:v});$('flash').className='flash bad';$('flash').textContent=`${R.cur.show}`;$('ans').classList.add('bad');setTimeout(next,1300);}
