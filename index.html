@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>French B1 Drill</title>
+<title>French from zero</title>
 <style>
 :root{--bg:#0b0f14;--pn:#141a22;--pn2:#1b232e;--ln:#26303d;--tx:#f2f5f8;--mu:#8b98a8;--g:#34d399;--r:#f87171;--y:#fbbf24}
 *{box-sizing:border-box}
@@ -35,186 +35,390 @@ th{color:var(--mu);font-weight:600;font-size:13px}
 svg text{fill:var(--mu);font-size:11px}
 
 :root{--ac:#818cf8}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.q{font-size:clamp(24px,4.5vw,38px);font-weight:600;text-align:center;margin:26px 0 6px}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.unit{text-align:left;background:var(--pn2);border:1.5px solid transparent;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;min-height:0}
+.unit:hover{border-color:var(--ln)}
+.unit.next{border-color:var(--ac)}
+.unit b{font-size:16px}
+.unit .sub{color:var(--mu);font-size:13px}
+.pips{display:flex;gap:6px;font-size:12px;margin-top:5px;flex-wrap:wrap}
+.pip{padding:1px 8px;border-radius:99px;background:var(--bg);color:var(--mu)}
+.pip.done{background:rgba(52,211,153,.15);color:var(--g)}
+.num{color:var(--mu);font-size:12px}
+.note{background:var(--pn2);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.note p{margin:0 0 6px}.note p:last-child{margin:0}
+.irl{border-left:3px solid var(--y)}
+.irl .lbl{color:var(--y);font-weight:650}
+.words td{vertical-align:middle}
+.words td.fr{font-weight:600;font-size:17px}
+.words .g{font-size:12px;padding:1px 6px;border-radius:6px;margin-left:6px}
+.g.m{background:rgba(96,165,250,.18);color:#93c5fd}.g.f{background:rgba(244,114,182,.18);color:#f9a8d4}
+.say{min-height:30px;padding:3px 10px;font-size:13px}
+a.say{display:inline-flex;align-items:center;border-radius:8px;background:var(--pn2);color:var(--tx);text-decoration:none}
+a.nat{background:rgba(129,140,248,.18);color:#c7d2fe}
+.src{font-size:13px;margin:0 0 12px}.src a{color:var(--mu)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.modes button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;min-height:0}
+.modes button span{color:var(--mu);font-size:13px;font-weight:400}
+.q{font-size:clamp(24px,4.5vw,36px);font-weight:600;text-align:center;margin:20px 0 4px}
 .ctx{text-align:center;color:var(--mu);min-height:1.5em;margin-bottom:16px}
-.ans{display:block;margin:0 auto;width:min(380px,92%);font:600 26px/1.2 inherit;text-align:center;padding:12px;border-radius:12px}
+.ans{display:block;margin:0 auto;width:min(380px,92%);font:600 24px/1.2 inherit;text-align:center;padding:12px;border-radius:12px}
 .ans.ok{border-color:var(--g)}.ans.bad{border-color:var(--r)}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:600px;margin:0 auto}
+.choices button{font-size:18px;padding:12px;min-height:56px}
+.choices button.right{background:rgba(52,211,153,.2);color:var(--g)}
+.choices button.wrong{background:rgba(248,113,113,.2);color:var(--r)}
 .acc{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.acc button{min-width:42px;padding:6px 10px;min-height:38px}
-.flash{text-align:center;min-height:1.5em;margin-top:12px}
+.acc button{min-width:40px;padding:5px 9px;min-height:36px}
+.flash{text-align:center;min-height:3em;margin-top:12px}
 .flash.good{color:var(--g)}.flash.bad{color:var(--y)}
-.opts button{font-size:14px}
+.flash small{display:block;color:var(--mu)}
+.bar{height:6px;background:var(--pn2);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .2s}
+.ok-t{color:var(--g)}.bad-t{color:var(--r)}
+.hrs input[type=number]{width:90px}
+details summary{cursor:pointer;color:var(--mu);margin-top:12px}
+footer{color:var(--mu);font-size:13px;margin-top:20px}
+footer a{color:var(--mu)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>French B1 Drill</h1><span>conjugation and vocabulary against the clock</span></header>
-<div class="tabs"><button id="tConj" aria-pressed="true">Conjugation</button><button id="tVoc" aria-pressed="false">Vocabulary</button></div>
+<header><h1>French from zero</h1><span>learn it, then drill it. One unit at a time.</span></header>
 
-<section id="menu" class="card">
- <div id="conjOpts">
-  <h2>Tenses</h2><div class="row opts" id="tenses"></div>
-  <h2 style="margin-top:16px">Verbs</h2><div class="row opts" id="vsets"></div>
+<section id="menu">
+ <div class="card">
+  <h2>Units</h2>
+  <p class="mu" style="margin-top:0">Go in order. Read the unit, then Pick, then Type. A unit is done when you get 90% on Type.</p>
+  <div class="units" id="units"></div>
+  <div class="row" style="margin-top:14px"><button id="review">Mixed review (done units)</button><button id="sayBtn"></button><button id="accBtn"></button></div>
  </div>
- <div id="vocOpts" class="hide">
-  <h2>Themes</h2><div class="row opts" id="themes"></div>
-  <p class="mu">Nouns need the article (le, la, l', les): gender matters at B1.</p>
- </div>
- <h2 style="margin-top:16px">Settings</h2>
- <div class="row opts">
-  <div class="row" id="durs"></div>
-  <button id="accBtn"></button>
- </div>
- <div class="row" style="margin-top:16px"><button class="pri" id="start">Commencer</button><span class="mu" id="best"></span></div>
+ <div class="card hrs" id="hrs"></div>
+</section>
+
+<section id="unit" class="card hide">
+ <div class="row" style="justify-content:space-between"><h2 id="uTitle" style="margin:0"></h2><button id="uBack">All units</button></div>
+ <div id="uNotes" style="margin-top:14px"></div>
+ <table class="words" id="uWords"></table>
+ <h2 style="margin-top:20px">Practise</h2>
+ <div class="modes" id="uModes"></div>
 </section>
 
 <section id="run" class="card hide">
- <div class="row" style="justify-content:space-between;font-size:18px"><span>Score <b id="score">0</b></span><b id="time"></b></div>
+ <div class="row" style="justify-content:space-between"><span class="mu" id="rMode"></span><span><b id="rPos"></b></span></div>
+ <div class="bar"><i id="rBar"></i></div>
  <div class="q" id="q"></div>
  <div class="ctx" id="ctx"></div>
- <input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" aria-label="Réponse">
- <div class="acc" id="acc"></div>
+ <div id="typeBox">
+  <input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" aria-label="Answer">
+  <div class="acc" id="acc"></div>
+ </div>
+ <div class="choices" id="choices"></div>
  <div class="flash" id="flash"></div>
- <p class="mu" style="text-align:center;font-size:13px;margin-bottom:0">Enter to check. Esc to see the answer and move on.</p>
- <div class="row" style="justify-content:center;margin-top:10px"><button id="stop">Stop</button></div>
+ <p class="mu" id="help" style="text-align:center;font-size:13px;margin-bottom:0"></p>
+ <div class="row" style="justify-content:center;margin-top:10px"><button id="replay" class="hide">Play again</button><button id="stop">Stop</button></div>
 </section>
 
 <section id="end" class="card hide" style="text-align:center">
- <div class="mu" id="endMode"></div><div class="big" id="endScore"></div><div class="mu" id="endNote"></div>
+ <div class="mu" id="endMode"></div><div class="big" id="endScore"></div><div id="endNote" class="mu"></div>
  <table id="endMiss" style="margin-top:14px;text-align:left"></table>
- <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="again">Encore</button><button id="back">Change settings</button></div>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="again">Again</button><button id="endBack">Back to unit</button><button id="addTime"></button></div>
 </section>
+
+<footer>Every unit lists what it was checked against. Native audio comes from Forvo. A teacher or a French speaker correcting you is still the real test, especially for speaking.<br>Already past the basics? <a href="b1.html">B1 drill</a></footer>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const P=['je','tu','il','nous','vous','ils'];
-const END={pres_er:['e','es','e','ons','ez','ent'],pres_ir:['is','is','it','issons','issez','issent'],pres_re:['s','s','','ons','ez','ent'],
- imp:['ais','ais','ait','ions','iez','aient'],fut:['ai','as','a','ons','ez','ont'],cond:['ais','ais','ait','ions','iez','aient'],subj:['e','es','e','ions','iez','ent']};
-const AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'];
-// regular verbs: [infinitive, group, english, auxiliary être?]
-const REG=[['parler','er','to speak'],['aimer','er','to like'],['travailler','er','to work'],['regarder','er','to watch'],['chercher','er','to look for'],['écouter','er','to listen'],['habiter','er','to live'],['donner','er','to give'],['trouver','er','to find'],['penser','er','to think'],['demander','er','to ask'],['oublier','er','to forget'],
- ['arriver','er','to arrive',1],['rester','er','to stay',1],['entrer','er','to enter',1],['tomber','er','to fall',1],['rentrer','er','to go home',1],
- ['finir','ir','to finish'],['choisir','ir','to choose'],['réussir','ir','to succeed'],['grandir','ir','to grow up'],['remplir','ir','to fill'],
- ['vendre','re','to sell'],['attendre','re','to wait'],['répondre','re','to answer'],['entendre','re','to hear'],['perdre','re','to lose'],['descendre','re','to go down',1]];
-// irregular verbs: present, future/conditional stem, imperfect stem, subjunctive, past participle, être?
-const IRR={
- 'être':{en:'to be',pres:['suis','es','est','sommes','êtes','sont'],fut:'ser',imp:'ét',subj:['sois','sois','soit','soyons','soyez','soient'],pp:'été'},
- 'avoir':{en:'to have',pres:['ai','as','a','avons','avez','ont'],fut:'aur',imp:'av',subj:['aie','aies','ait','ayons','ayez','aient'],pp:'eu'},
- 'aller':{en:'to go',pres:['vais','vas','va','allons','allez','vont'],fut:'ir',imp:'all',subj:['aille','ailles','aille','allions','alliez','aillent'],pp:'allé',etre:1},
- 'faire':{en:'to do / make',pres:['fais','fais','fait','faisons','faites','font'],fut:'fer',imp:'fais',subj:['fasse','fasses','fasse','fassions','fassiez','fassent'],pp:'fait'},
- 'pouvoir':{en:'to be able to',pres:['peux','peux','peut','pouvons','pouvez','peuvent'],fut:'pourr',imp:'pouv',subj:['puisse','puisses','puisse','puissions','puissiez','puissent'],pp:'pu'},
- 'vouloir':{en:'to want',pres:['veux','veux','veut','voulons','voulez','veulent'],fut:'voudr',imp:'voul',subj:['veuille','veuilles','veuille','voulions','vouliez','veuillent'],pp:'voulu'},
- 'devoir':{en:'to have to',pres:['dois','dois','doit','devons','devez','doivent'],fut:'devr',imp:'dev',subj:['doive','doives','doive','devions','deviez','doivent'],pp:'dû'},
- 'savoir':{en:'to know (a fact)',pres:['sais','sais','sait','savons','savez','savent'],fut:'saur',imp:'sav',subj:['sache','saches','sache','sachions','sachiez','sachent'],pp:'su'},
- 'venir':{en:'to come',pres:['viens','viens','vient','venons','venez','viennent'],fut:'viendr',imp:'ven',subj:['vienne','viennes','vienne','venions','veniez','viennent'],pp:'venu',etre:1},
- 'prendre':{en:'to take',pres:['prends','prends','prend','prenons','prenez','prennent'],fut:'prendr',imp:'pren',subj:['prenne','prennes','prenne','prenions','preniez','prennent'],pp:'pris'},
- 'mettre':{en:'to put',pres:['mets','mets','met','mettons','mettez','mettent'],fut:'mettr',imp:'mett',subj:['mette','mettes','mette','mettions','mettiez','mettent'],pp:'mis'},
- 'dire':{en:'to say',pres:['dis','dis','dit','disons','dites','disent'],fut:'dir',imp:'dis',subj:['dise','dises','dise','disions','disiez','disent'],pp:'dit'},
- 'voir':{en:'to see',pres:['vois','vois','voit','voyons','voyez','voient'],fut:'verr',imp:'voy',subj:['voie','voies','voie','voyions','voyiez','voient'],pp:'vu'},
- 'partir':{en:'to leave',pres:['pars','pars','part','partons','partez','partent'],fut:'partir',imp:'part',subj:['parte','partes','parte','partions','partiez','partent'],pp:'parti',etre:1},
- 'sortir':{en:'to go out',pres:['sors','sors','sort','sortons','sortez','sortent'],fut:'sortir',imp:'sort',subj:['sorte','sortes','sorte','sortions','sortiez','sortent'],pp:'sorti',etre:1},
- 'lire':{en:'to read',pres:['lis','lis','lit','lisons','lisez','lisent'],fut:'lir',imp:'lis',subj:['lise','lises','lise','lisions','lisiez','lisent'],pp:'lu'},
- 'écrire':{en:'to write',pres:['écris','écris','écrit','écrivons','écrivez','écrivent'],fut:'écrir',imp:'écriv',subj:['écrive','écrives','écrive','écrivions','écriviez','écrivent'],pp:'écrit'},
- 'connaître':{en:'to know (a person, place)',pres:['connais','connais','connaît','connaissons','connaissez','connaissent'],fut:'connaîtr',imp:'connaiss',subj:['connaisse','connaisses','connaisse','connaissions','connaissiez','connaissent'],pp:'connu'},
- 'boire':{en:'to drink',pres:['bois','bois','boit','buvons','buvez','boivent'],fut:'boir',imp:'buv',subj:['boive','boives','boive','buvions','buviez','boivent'],pp:'bu'},
- 'recevoir':{en:'to receive',pres:['reçois','reçois','reçoit','recevons','recevez','reçoivent'],fut:'recevr',imp:'recev',subj:['reçoive','reçoives','reçoive','recevions','receviez','reçoivent'],pp:'reçu'},
-};
-function regTables(inf,g){
- const st=inf.slice(0,-2),pres=END['pres_'+g].map(e=>st+e),nous=pres[3].slice(0,-3),ils=pres[5].slice(0,-3);
- const futSt=g==='re'?inf.slice(0,-1):inf;
- return{pres,fut:futSt,imp:nous,subj:END.subj.map((e,i)=>(i===3||i===4?nous:ils)+e),pp:g==='er'?st+'é':g==='ir'?st+'i':st+'u'};
-}
-function forms(inf){
- let t,etre=0,en;
- if(IRR[inf]){t=IRR[inf];etre=t.etre||0;en=t.en;}else{const r=REG.find(x=>x[0]===inf);t=regTables(inf,r[1]);etre=r[3]||0;en=r[2];}
- const aux=etre?ET:AV,pc=P.map((_,i)=>{const pp=t.pp;if(!etre)return[aux[i]+' '+pp];const base=aux[i]+' ';
-  return i<3?(i===2?[base+pp]:[base+pp,base+pp+'e']):(i===4?[base+pp,base+pp+'e',base+pp+'s',base+pp+'es']:i===3?[base+pp+'s',base+pp+'es']:[base+pp+'s']);});
- return{en,
-  'présent':t.pres.map(x=>[x]),
-  'imparfait':END.imp.map(e=>[t.imp+e]),
-  'futur simple':END.fut.map(e=>[t.fut+e]),
-  'conditionnel':END.cond.map(e=>[t.fut+e]),
-  'subjonctif':t.subj.map(x=>[x]),
-  'passé composé':pc};
-}
-const TENSES=['présent','passé composé','imparfait','futur simple','conditionnel','subjonctif'];
-const VSETS={'Irregular':Object.keys(IRR),'Regular':REG.map(r=>r[0]),'All':[...Object.keys(IRR),...REG.map(r=>r[0])]};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
-const VOC={
- 'Work and study':[['the salary','le salaire'],['the meeting','la réunion'],['the boss',['le patron','le chef']],['the colleague',['le collègue','la collègue']],['the job interview',["l'entretien d'embauche","l'entretien"]],['the company',["l'entreprise",'la société']],['the skill','la compétence'],['the internship','le stage'],['the deadline',['la date limite',"l'échéance"]],['unemployment','le chômage'],['the degree (qualification)','le diplôme'],['the timetable',["l'emploi du temps"]],['the career','la carrière'],['training',['la formation']],['to apply (for a job)',['postuler','poser sa candidature']]],
- 'Environment':[['pollution','la pollution'],['waste',['les déchets']],['recycling','le recyclage'],['climate change','le changement climatique'],['the environment',["l'environnement"]],['energy',["l'énergie"]],['the planet','la planète'],['drought','la sécheresse'],['to protect','protéger'],['to waste','gaspiller'],['renewable','renouvelable'],['the forest','la forêt']],
- 'Health':[['the illness','la maladie'],['the doctor',['le médecin','le docteur']],['the prescription',["l'ordonnance"]],['the pain','la douleur'],['the flu','la grippe'],['to recover',['guérir','se rétablir']],['to sleep','dormir'],['stress','le stress'],['to lose weight','maigrir'],['the diet (to lose weight)','le régime'],['to feel ill',['se sentir mal','être malade']],['healthy (food)',['sain','saine']]],
- 'Media and technology':[['the newspaper','le journal'],['the news',['les informations','les actualités','les infos']],['the screen',["l'écran"]],['the advert',['la publicité','la pub']],['social media',['les réseaux sociaux']],['to download','télécharger'],['the password','le mot de passe'],['the website','le site web'],['to share','partager'],['the mobile phone',['le portable','le téléphone portable']]],
- 'Travel and housing':[['the flight','le vol'],['the luggage',['les bagages']],['the ticket','le billet'],['the train station','la gare'],['the neighbourhood','le quartier'],['the rent','le loyer'],['the flat',["l'appartement"]],['the landlord','le propriétaire'],['the tenant','le locataire'],['the stay (trip)','le séjour'],['to book',['réserver']],['abroad',["à l'étranger"]]],
- 'Opinions and linking words':[['in my opinion',['à mon avis','selon moi']],['however',['cependant','pourtant','toutefois']],['on the other hand',['en revanche','par contre']],['therefore',['donc','par conséquent']],['although','bien que'],['it seems to me','il me semble'],['to agree',["être d'accord"]],['proud',['fier','fière']],['worried',['inquiet','inquiète']],['disappointed',['déçu','déçue']],['because of','à cause de'],['thanks to','grâce à']],
- 'Society and money':[['the law','la loi'],['the government','le gouvernement'],['the election',["l'élection"]],['the citizen',['le citoyen','la citoyenne']],['poverty','la pauvreté'],['inequality',["l'inégalité",'les inégalités']],['the strike','la grève'],['the volunteer',['le bénévole','la bénévole']],['to vote','voter'],['the bank account','le compte bancaire'],['to save (money)','économiser'],['to borrow','emprunter'],['to lend','prêter'],['the debt','la dette'],['expensive','cher'],['cheap',['bon marché','pas cher']]],
-};
+/* ---------- content ---------- */
+const NW=['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const TENS={2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+function num(n){
+ if(n<20)return NW[n];
+ if(n===100)return 'cent';
+ if(n<70){const t=TENS[Math.floor(n/10)],u=n%10;return u===0?t:u===1?t+' et un':t+'-'+NW[u];}
+ if(n<80)return n===71?'soixante et onze':'soixante-'+NW[n-60];
+ if(n===80)return 'quatre-vingts';
+ return 'quatre-vingt-'+NW[n-80];
+}
+const numItem=n=>{const fr=num(n);return{fr,en:String(n),alt:fr.includes(' et ')?[fr.replace(/ et /,'-et-')]:[],kind:'num',v:n};};
+const it=(fr,en,alt,x)=>Object.assign({fr,en,alt:alt||[]},x||{});
 
-const KEY='frenchdrill.v1';
+const M=[['livre','book'],['chat','cat'],['chien','dog'],['pain','bread',1],['café','coffee'],['téléphone','phone'],['sac','bag'],['jour','day'],['frère','brother'],['père','father'],['garçon','boy'],['fromage','cheese',1],['lit','bed'],['magasin','shop']];
+const F=[['maison','house'],['voiture','car'],['table','table'],['pomme','apple'],['femme','woman'],['fille','girl'],['mère','mother'],['sœur','sister',0,['soeur']],['porte','door'],['ville','town'],['rue','street'],['chaise','chair'],['semaine','week'],['gare','train station']];
+const V=[['ami','m','friend (male)'],['amie','f','friend (female)'],['école','f','school'],['homme','m','man'],['eau','f','water',1],['hôtel','m','hotel']];
+function artItems(){
+ const out=[];
+ const add=(n,g,en,unc,alts)=>{
+  const vow=/^[aeiouéèêhô]/.test(n);
+  const the=vow?"l'"+n:(g==='m'?'le ':'la ')+n;
+  out.push(it(the,'the '+en,(alts||[]).map(a=>vow?"l'"+a:(g==='m'?'le ':'la ')+a),{opts:vow?["l'"+n,'le '+n,'la '+n]:['le '+n,'la '+n],g,n}));
+  if(!unc)out.push(it((g==='m'?'un ':'une ')+n,(/^[aeiou]/.test(en)?'an ':'a ')+en,(alts||[]).map(a=>(g==='m'?'un ':'une ')+a),{opts:['un '+n,'une '+n],g,n}));
+ };
+ M.forEach(([n,en,u])=>add(n,'m',en,u));F.forEach(([n,en,u,a])=>add(n,'f',en,u,a));V.forEach(([n,g,en,u])=>add(n,g,en,u));
+ return out;
+}
+
+const UNITS=[
+{id:'hello',t:'Hello and goodbye',s:'bonjour, merci, ça va',
+ notes:[
+  '<p>Learn these as whole chunks. Don\'t try to take them apart yet.</p><p><b>vous</b> is the polite "you" (strangers, shop staff, teachers). <b>tu</b> is for friends and family. That\'s why there are two versions of "please" and "and you?".</p>',
+  '<p><span class="lbl">In real life:</span> say <b>bonjour</b> every time you walk into a shop or start talking to someone. Skipping it comes across as rude. With friends it\'s <b>salut</b>, and most people just say <b>ça va ?</b> rather than <b>comment ça va ?</b></p>'],
+ items:[it('bonjour','hello / good morning'),it('salut','hi (with friends)'),it('bonsoir','good evening (from about 6pm)'),it('au revoir','goodbye'),it('bonne journée','have a good day (when leaving)'),it('à bientôt','see you soon'),it('à demain','see you tomorrow'),
+  it('merci','thank you'),it('merci beaucoup','thank you very much'),it('de rien',"you're welcome"),it("s'il vous plaît",'please (polite)'),it("s'il te plaît",'please (to a friend)'),
+  it('oui','yes'),it('non','no'),it('pardon','sorry (bumping into someone)'),it('excusez-moi','excuse me'),
+  it('ça va ?','how are you? (everyday)',['comment ça va ?']),it('ça va bien',"I'm fine",['ça va','je vais bien']),it('et toi ?','and you? (to a friend)'),it('et vous ?','and you? (polite)'),it('enchanté','nice to meet you',['enchantée'])]},
+{id:'pron',t:'I, you, he, she',s:'je, tu, il, elle, nous, vous',
+ notes:['<p>These go in front of every verb, so learn them before anything else.</p><p><b>il</b> and <b>elle</b> also mean "it", depending on whether the thing is masculine or feminine (unit 7). <b>ils</b> is for a group of men or a mixed group. <b>elles</b> is only for a group of all women.</p>',
+  '<p><span class="lbl">In real life:</span> people hardly ever say <b>nous</b>. They say <b>on</b> ("on y va" = let\'s go). Use <b>nous</b> in the exam and expect <b>on</b> when you listen.</p>'],
+ items:[it('je','I'),it('tu','you (one friend, family)'),it('il','he'),it('elle','she'),it('nous','we'),it('on','we (in speech)'),it('vous','you (polite, or more than one)'),it('ils','they (men, or a mixed group)'),it('elles','they (all women)')]},
+{id:'etre',t:'être — to be',s:'je suis, tu es, il est',
+ notes:['<p>The most used verb in French, and it\'s irregular, so you just have to learn it.</p><p><b>je suis, tu es, il/elle est, nous sommes, vous êtes, ils/elles sont</b></p><p>Jobs and studies don\'t take "a": <b>je suis étudiant</b> (not "un étudiant").</p><p>Some describing words change for a woman: <b>fatigué</b> becomes <b>fatiguée</b> and <b>étudiant</b> becomes <b>étudiante</b>.</p>',
+  '<p><span class="lbl">In real life:</span> <b>c\'est</b> is everywhere ("c\'est bon", "c\'est vrai"). <b>tu es</b> is usually squashed to <b>t\'es</b>, and <b>nous sommes</b> becomes <b>on est</b>.</p>'],
+ items:[it('je suis','I am'),it('tu es','you are (friend)',["t'es"]),it('il est','he is'),it('elle est','she is'),it('nous sommes','we are',['on est']),it('vous êtes','you are (polite or plural)'),it('ils sont','they are (men or mixed)'),it('elles sont','they are (all women)'),
+  it("c'est",'it is / this is'),it('je suis fatigué','I am tired',['je suis fatiguée']),it('je suis étudiant','I am a student',['je suis étudiante']),it('il est grand','he is tall'),it('elle est petite','she is short')]},
+{id:'avoir',t:'avoir — to have',s:"j'ai, tu as, il a",
+ notes:["<p><b>j'ai, tu as, il/elle a, nous avons, vous avez, ils/elles ont</b></p><p><b>je</b> becomes <b>j'</b> in front of a vowel: you write <b>j'ai</b>, never \"je ai\".</p><p>French uses \"have\" where English uses \"be\": <b>j'ai vingt ans</b> means I am 20 (literally \"I have 20 years\"), and <b>j'ai faim</b> means I am hungry.</p>",
+  '<p><span class="lbl">In real life:</span> listen for the difference between <b>ils ont</b> (sounds like "eel-zon", a z sound = they have) and <b>ils sont</b> (sounds like "eel-son", an s sound = they are). In fast speech <b>il y a</b> (there is) often shrinks to just "ya".</p>'],
+ items:[it("j'ai",'I have'),it('tu as','you have (friend)'),it('il a','he has'),it('elle a','she has'),it('nous avons','we have',['on a']),it('vous avez','you have (polite or plural)'),it('ils ont','they have (men or mixed)'),it('elles ont','they have (all women)'),
+  it("j'ai vingt ans",'I am 20 (years old)',["j'ai 20 ans"]),it("j'ai faim",'I am hungry'),it("j'ai soif",'I am thirsty'),it("j'ai un frère",'I have a brother'),it('il y a','there is / there are')]},
+{id:'n20',t:'Numbers 0–20',s:'un, deux, trois…',
+ notes:['<p>These are the building blocks for every number after 20, so get them solid.</p><p>From 17 to 19 you build them: 17 is <b>dix-sept</b> (ten-seven).</p>',
+  '<p><span class="lbl">In real life:</span> the end of a number often runs into the next word: <b>six</b> is "seess" on its own, but in <b>six ans</b> it sounds like "see-zahn". Use Listen to train your ear.</p>'],
+ items:Array.from({length:21},(_,n)=>numItem(n))},
+{id:'n100',t:'Numbers 21–100',s:'vingt et un … cent',
+ notes:['<p>21 to 69 follow a pattern: tens + units, with a hyphen (<b>vingt-deux</b>). The 1s take "et": <b>vingt et un</b>, <b>trente et un</b>.</p><p>Then it gets odd. You count in twenties:</p><p><b>70 = soixante-dix</b> (60 + 10), <b>71 = soixante et onze</b>, <b>77 = soixante-dix-sept</b><br><b>80 = quatre-vingts</b> (4 × 20)<br><b>90 = quatre-vingt-dix</b> (4 × 20 + 10), <b>99 = quatre-vingt-dix-neuf</b><br><b>100 = cent</b></p><p>A round is 20 random numbers, weighted towards 70–99.</p>',
+  '<p><span class="lbl">In real life:</span> in Belgium and Switzerland you\'ll hear <b>septante</b> (70) and <b>nonante</b> (90). Learn the France version for the exam.</p>'],
+ items:Array.from({length:80},(_,i)=>numItem(i+21)),round:'n100'},
+{id:'art',t:'le, la, un, une',s:'every noun is masculine or feminine',
+ notes:['<p>Every noun is either masculine or feminine. That decides the word for "the" and "a":</p><p><b>le</b> / <b>un</b> for masculine words, and <b>la</b> / <b>une</b> for feminine ones. <b>l\'</b> replaces le or la before a vowel or a silent h: <b>l\'école</b>, <b>l\'homme</b>. In the plural, "the" is always <b>les</b>.</p><p>No rule works every time, so learn each noun with its article, as in "la maison", never just "maison". Rough guides: words ending -tion, -té and -ure are mostly feminine, and words ending -ment and -age are mostly masculine.</p>',
+  '<p><span class="lbl">In real life:</span> people will understand you if you get the gender wrong, but it marks you as a beginner straight away, and the exam marks it down.</p>'],
+ items:artItems(),table:'art'},
+{id:'time',t:'Days and months',s:'lundi, janvier, demain',
+ notes:['<p>No capital letters for days or months: <b>lundi</b>, <b>janvier</b>.</p><p>For a date, say "le" + number + month: <b>le 4 janvier</b>. The 1st is the only odd one: <b>le premier mai</b>.</p>',
+  '<p><span class="lbl">In real life:</span> <b>lundi</b> means "on Monday" (this one). <b>le lundi</b> means "on Mondays" (every week). No "on" needed: <b>je travaille lundi</b>.</p>'],
+ items:[it('lundi','Monday'),it('mardi','Tuesday'),it('mercredi','Wednesday'),it('jeudi','Thursday'),it('vendredi','Friday'),it('samedi','Saturday'),it('dimanche','Sunday'),
+  it('janvier','January'),it('février','February'),it('mars','March'),it('avril','April'),it('mai','May'),it('juin','June'),it('juillet','July'),it('août','August'),it('septembre','September'),it('octobre','October'),it('novembre','November'),it('décembre','December'),
+  it("aujourd'hui",'today'),it('demain','tomorrow'),it('hier','yesterday'),it('la semaine','the week'),it('le mois','the month'),it("l'année",'the year',["l'an"]),it('le week-end','the weekend')]},
+{id:'me',t:'Introduce yourself',s:'je m\'appelle, j\'habite à',
+ notes:['<p>The DELF A1 speaking exam starts with you talking about yourself. These are the lines you\'ll use, so swap in your own details once you know them.</p><p><b>j\'habite à</b> + city. <b>je viens de</b> + where you\'re from.</p>',
+  '<p><span class="lbl">In real life:</span> questions are usually asked in normal word order with the question word at the end: <b>tu t\'appelles comment ?</b> and <b>tu habites où ?</b> The exam-style versions (<b>comment t\'appelles-tu ?</b>) sound formal in speech. Both are accepted here. People also drop the <b>ne</b>: <b>je sais pas</b> instead of <b>je ne sais pas</b>.</p>'],
+ items:[it("je m'appelle",'my name is'),it("comment tu t'appelles ?","what's your name? (friend)",["tu t'appelles comment ?","comment t'appelles-tu ?"]),it('comment vous appelez-vous ?',"what's your name? (polite)",['vous vous appelez comment ?']),
+  it("j'habite à Londres",'I live in London'),it('tu habites où ?','where do you live? (friend)',['où habites-tu ?','où est-ce que tu habites ?']),it('je viens de Londres','I come from London'),
+  it('je parle anglais','I speak English'),it("j'apprends le français",'I am learning French'),it("je suis à l'université",'I am at university'),
+  it('quel âge as-tu ?','how old are you? (friend)',['tu as quel âge ?']),it("j'aime le football",'I like football',["j'aime le foot"]),
+  it('je ne comprends pas',"I don't understand",['je comprends pas']),it('vous pouvez répéter ?','can you repeat that?',['pouvez-vous répéter ?']),it('parlez-vous anglais ?','do you speak English?',['vous parlez anglais ?']),it('je ne sais pas',"I don't know",['je sais pas'])]},
+{id:'small',t:'Little words',s:'et, mais, où, pourquoi',
+ notes:['<p>Short words that hold sentences together, plus the question words.</p><p>Careful: <b>ou</b> means "or", but <b>où</b> (with the accent) means "where". That accent is always checked here, even when accents are set to forgiven.</p><p>Describing words change for a woman: <b>grand</b> becomes <b>grande</b>, <b>bon</b> becomes <b>bonne</b>.</p>',
+  '<p><span class="lbl">In real life:</span> "what?" on its own is <b>quoi ?</b>. In a question it\'s usually <b>qu\'est-ce que</b>: "qu\'est-ce que tu fais ?" means "what are you doing?".</p>'],
+ items:[it('et','and'),it('mais','but'),it('ou','or',[],{sa:1}),it('où','where',[],{sa:1}),it('qui','who'),it('quoi','what',['que',"qu'est-ce que"]),it('quand','when'),it('pourquoi','why'),it('comment','how'),it('combien','how much / how many'),
+  it('avec','with'),it('sans','without'),it('très','very'),it('aussi','also / too'),it('ici','here'),it('maintenant','now'),it('toujours','always'),it('beaucoup','a lot'),it('un peu','a little'),it('parce que','because'),
+  it('grand','big / tall',['grande']),it('petit','small',['petite']),it('bon','good',['bonne']),it('mauvais','bad',['mauvaise'])]},
+];
+const SRC={"hello": [["Lawless French: greetings", "https://www.lawlessfrench.com/vocabulary/greetings/"]], "pron": [["Lawless French: informal pronouns (on for nous)", "https://www.lawlessfrench.com/grammar/informal-pronouns/"], ["Wikipedia: French personal pronouns", "https://en.wikipedia.org/wiki/French_personal_pronouns"]], "etre": [["Lawless French: être conjugation", "https://www.lawlessfrench.com/verb-conjugations/etre/"], ["Comme une Française: spoken French", "https://www.commeunefrancaise.com/blog/spoken-french-grammar"]], "avoir": [["Lawless French: avoir conjugation", "https://www.lawlessfrench.com/verb-conjugations/avoir/"], ["Lawless French: avoir expressions", "https://www.lawlessfrench.com/expressions/avoir-expressions/"], ["Oak National Academy: ils ont vs ils sont", "https://www.thenational.academy/teachers/lessons/what-people-have-avoir-3rd-persons-singular-and-plural"]], "n20": [["Lawless French: numbers and counting", "https://www.lawlessfrench.com/vocabulary/numbers-and-counting-2/"]], "n100": [["Lawless French: numbers 60 to 99 (with audio)", "https://www.lawlessfrench.com/listening/numbers-60-99/"], ["LingQ: septante and nonante", "https://www.lingq.com/blog/french-numbers/"]], "art": [["Lawless French: masculine noun endings", "https://www.lawlessfrench.com/grammar/masculine-noun-endings/"], ["Lawless French: feminine noun endings", "https://www.lawlessfrench.com/grammar/feminine-noun-endings/"]], "time": [["Lawless French: days, months and seasons", "https://www.lawlessfrench.com/vocabulary/calendar/"]], "me": [["France Éducation International: what DELF A1 tests", "https://www.france-education-international.fr/diplome/delf-tout-public/niveau-a1"], ["Comme une Française: dropping ne", "https://www.commeunefrancaise.com/blog/spoken-french-grammar"]], "small": [["Lawless French: question words", "https://www.lawlessfrench.com/grammar/interrogative-adverbs/"]]};
+UNITS.forEach((u,i)=>{u.no=i+1;u.src=SRC[u.id]||[];});
+const U=id=>UNITS.find(u=>u.id===id);
+
+/* ---------- state ---------- */
+const KEY='frenchzero.v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
-S.mode=S.mode||'conj';S.tenses=S.tenses||['présent','passé composé','imparfait','futur simple'];S.vset=S.vset||'Irregular';S.themes=S.themes||Object.keys(VOC);S.dur=S.dur||120;S.strict=!!S.strict;S.hist=S.hist||{};
+S.prog=S.prog||{};S.log=S.log||[];S.start=S.start||'2027-01-04';S.wk=S.wk||10;if(S.say===undefined)S.say=true;S.strict=!!S.strict;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
-const keyOf=()=>S.mode+'_'+S.dur;
-const norm=(s,strict)=>{s=s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim().replace(/\s*'\s*/g,"'");return strict?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
+const prog=id=>S.prog[id]=S.prog[id]||{};
+const done=id=>(S.prog[id]||{}).type>=90;
 
-function drawMenu(){
- $('tConj').setAttribute('aria-pressed',S.mode==='conj');$('tVoc').setAttribute('aria-pressed',S.mode==='voc');
- $('conjOpts').classList.toggle('hide',S.mode!=='conj');$('vocOpts').classList.toggle('hide',S.mode!=='voc');
- $('tenses').innerHTML=TENSES.map(t=>`<button data-t="${t}" aria-pressed="${S.tenses.includes(t)}">${t}</button>`).join('');
- $('vsets').innerHTML=Object.keys(VSETS).map(v=>`<button data-v="${v}" aria-pressed="${S.vset===v}">${v}</button>`).join('');
- $('themes').innerHTML=Object.keys(VOC).map(t=>`<button data-th="${t}" aria-pressed="${S.themes.includes(t)}">${t}</button>`).join('');
- $('durs').innerHTML=[60,120,180,0].map(d=>`<button data-d="${d}" aria-pressed="${S.dur===d}">${d?d/60+' min':'No timer'}</button>`).join('');
- $('accBtn').textContent=S.strict?'Accents: must be right':'Accents: forgiven (but shown)';
- const h=S.hist[keyOf()]||[];$('best').textContent=h.length?`Best ${Math.max(...h)} · last ${h[h.length-1]}`:'';
+/* ---------- speech ---------- */
+let FV=null,hasSpeech='speechSynthesis' in window;
+function loadVoices(){if(!hasSpeech)return;const vs=speechSynthesis.getVoices();FV=vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;}
+if(hasSpeech){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+function say(t,force){
+ if(!hasSpeech||(!S.say&&!force))return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\s\?$/,'?'));u.lang='fr-FR';if(FV)u.voice=FV;u.rate=.85;speechSynthesis.speak(u);}catch(e){}
 }
-const tog=(arr,x)=>{const n=arr.includes(x)?arr.filter(y=>y!==x):[...arr,x];return n.length?n:[x];};
-$('tConj').onclick=()=>{S.mode='conj';save();drawMenu();show('menu');};
-$('tVoc').onclick=()=>{S.mode='voc';save();drawMenu();show('menu');};
-$('tenses').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tenses=tog(S.tenses,b.dataset.t);save();drawMenu();}};
-$('vsets').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.vset=b.dataset.v;save();drawMenu();}};
-$('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(b){S.themes=tog(S.themes,b.dataset.th);save();drawMenu();}};
-$('durs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.dur=+b.dataset.d;save();drawMenu();}};
-$('accBtn').onclick=()=>{S.strict=!S.strict;save();drawMenu();};
-const show=id=>['menu','run','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
 
-$('acc').innerHTML=['é','è','ê','à','â','ç','ù','û','î','ï','ô','ë','œ'].map(c=>`<button type="button" data-a="${c}">${c}</button>`).join('');
+const forvo=t=>'https://forvo.com/word/'+encodeURIComponent(t.replace(/\s*\?$/,'').trim().replace(/ /g,'_'))+'/#fr';
+/* ---------- checking ---------- */
+const norm=(s,strictAcc)=>{
+ s=s.toLowerCase().replace(/[’`´]/g,"'").replace(/œ/g,'oe').replace(/[?!.,;:]/g,' ').replace(/\s*'\s*/g,"'").replace(/\s+/g,' ').trim();
+ return strictAcc?s:s.replace(/-/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+};
+function judge(item,v){
+ const all=[item.fr,...item.alt];
+ if(all.some(o=>norm(o,true)===norm(v,true)))return 'exact';
+ if(!S.strict&&!item.sa&&all.some(o=>norm(o,false)===norm(v,false)))return 'close';
+ return 'wrong';
+}
+
+/* ---------- menu ---------- */
+const show=id=>['menu','unit','run','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+function drawMenu(){
+ const nextU=UNITS.find(u=>!done(u.id));
+ $('units').innerHTML=UNITS.map(u=>{const p=S.prog[u.id]||{};
+  const pip=(k,l)=>`<span class="pip${p[k]>=90?' done':''}">${l}${p[k]!=null?' '+p[k]+'%':''}</span>`;
+  return `<button class="unit${nextU&&nextU.id===u.id?' next':''}" data-u="${u.id}"><span class="num">Unit ${u.no}${done(u.id)?' · done':nextU&&nextU.id===u.id?' · next':''}</span><b>${u.t}</b><span class="sub">${u.s}</span><span class="pips">${pip('pick','Pick')}${pip('type','Type')}${pip('listen','Listen')}</span></button>`;}).join('');
+ $('review').disabled=!UNITS.some(u=>done(u.id));
+ $('sayBtn').textContent=S.say?'Sound: on':'Sound: off';
+ $('accBtn').textContent=S.strict?'Accents: must be right':'Accents: forgiven (but shown)';
+ drawHours();
+}
+$('units').onclick=e=>{const b=e.target.closest('[data-u]');if(b)openUnit(b.dataset.u);};
+$('sayBtn').onclick=()=>{S.say=!S.say;save();drawMenu();};
+$('accBtn').onclick=()=>{S.strict=!S.strict;save();drawMenu();};
+$('review').onclick=()=>startRun(null,'type');
+
+/* ---------- hours ---------- */
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const h1=x=>(Math.round(x*10)/10).toFixed(1);
+const CHECKS=[['A1',90],['A2',190],['B1',375]];
+function drawHours(){
+ const today=new Date();today.setHours(0,0,0,0);
+ const st=pd(S.start),tot=S.log.reduce((a,e)=>a+e.m,0)/60;
+ const mon=new Date(today);mon.setDate(today.getDate()-((today.getDay()+6)%7));
+ const wk=S.log.filter(e=>pd(e.d)>=mon&&pd(e.d)<=today).reduce((a,e)=>a+e.m,0)/60;
+ let status;
+ if(today<st)status=`<span class="mu">Plan starts ${fmt(st)}.</span>`;
+ else{const days=Math.round((today-st)/864e5)+1,exp=Math.min(375,days/7*S.wk),gap=tot-exp;
+  status=gap>=-0.05?`<span class="ok-t">On track.</span> <span class="mu">Plan says ${h1(exp)} h by today.</span>`:`<span class="bad-t">Behind by ${h1(-gap)} h.</span> <span class="mu">Plan says ${h1(exp)} h by today.</span>`;}
+ const rows=CHECKS.map(([l,h])=>{const d=new Date(st);d.setDate(st.getDate()+Math.ceil(h/S.wk*7)-1);
+  return `<tr><td><b>${l}</b></td><td>~${h} h</td><td>${fmt(d)}</td><td>${tot>=h?'<span class="ok-t">reached</span>':h1(h-tot)+' h to go'}</td></tr>`;}).join('');
+ const recent=S.log.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6);
+ $('hrs').innerHTML=`<h2>Study hours</h2>
+ <div class="stats"><div class="stat"><b>${h1(wk)} / ${S.wk}</b><span>hours this week</span></div><div class="stat"><b>${h1(tot)}</b><span>hours in total</span></div></div>
+ <p style="margin:12px 0">${status}</p>
+ <table><tr><th>Level</th><th>Hours</th><th>Plan date</th><th></th></tr>${rows}</table>
+ <p class="mu" style="font-size:13px">Count lessons, Anki and anything you do here. Audio on the bus is extra and doesn't count.</p>
+ <div class="row"><input type="number" id="hMin" min="5" max="600" step="5" placeholder="mins" aria-label="Minutes"><input type="date" id="hDate" value="${ymd(today)}" aria-label="Date"><button class="pri" id="hAdd">Add</button></div>
+ ${recent.length?`<table style="margin-top:10px">${recent.map(e=>`<tr><td>${fmt(pd(e.d))}</td><td>${e.m} min</td><td style="text-align:right"><button class="say" data-del="${S.log.indexOf(e)}" aria-label="Remove">Remove</button></td></tr>`).join('')}</table>`:''}
+ <details><summary>Change plan</summary><div class="row" style="margin-top:10px"><label>Start <input type="date" id="pStart" value="${S.start}"></label><label>Hours a week <input type="number" id="pWk" min="1" max="40" value="${S.wk}"></label></div></details>`;
+ $('hAdd').onclick=()=>{const m=Math.round(+$('hMin').value),d=$('hDate').value;if(!m||m<1||!d)return;S.log.push({d,m});save();drawHours();};
+ $('hMin').onkeydown=e=>{if(e.key==='Enter')$('hAdd').click();};
+ $('hrs').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.log.splice(+b.dataset.del,1);save();drawHours();});
+ $('pStart').onchange=e=>{if(e.target.value){S.start=e.target.value;save();drawHours();}};
+ $('pWk').onchange=e=>{const v=+e.target.value;if(v>0){S.wk=v;save();drawHours();}};
+}
+
+/* ---------- unit page ---------- */
+let cur=null;
+function openUnit(id){
+ cur=U(id);show('unit');
+ $('uTitle').textContent=`Unit ${cur.no} · ${cur.t}`;
+ $('uNotes').innerHTML=cur.notes.map((n,i)=>`<div class="note${i?' irl':''}">${n}</div>`).join('')+(cur.src.length?`<p class="mu src">Checked against: ${cur.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' · ')}</p>`:'');
+ let list=cur.items;
+ if(cur.table==='art')list=cur.items.filter(x=>/^(le|la|l') /.test(x.fr)||/^l'/.test(x.fr));
+ if(cur.id==='n100')list=[21,22,30,31,40,50,60,69,70,71,72,77,80,81,85,90,91,99,100].map(n=>cur.items[n-21]);
+ $('uWords').innerHTML=list.map((x,i)=>`<tr><td class="fr">${esc(x.fr)}${x.g?`<span class="g ${x.g}">${x.g}</span>`:''}</td><td class="mu">${esc(x.en)}</td><td style="text-align:right;white-space:nowrap"><a class="say nat" href="${forvo(x.kind==='num'?x.fr:x.fr)}" target="_blank" rel="noopener">Native</a>${hasSpeech?` <button class="say" data-s="${i}">Computer</button>`:''}</td></tr>`).join('')+`<tr><td colspan="3" class="mu" style="font-size:13px;border:0;padding-top:12px"><b>Native</b> opens Forvo, where French speakers record words (pick a speaker from France). <b>Computer</b> uses your device's voice, which is quick but not a real person. Short phrases are on Forvo, but some longer ones may not be.</td></tr>`;
+ $('uWords').onclick=e=>{const b=e.target.closest('[data-s]');if(b)say(list[+b.dataset.s].fr,true);};
+ const p=S.prog[id]||{},best=k=>p[k]!=null?`Best ${p[k]}%`:'Not tried';
+ $('uModes').innerHTML=`<button data-m="pick"><b>1. Pick</b><span>Choose the right answer from four. ${best('pick')}</span></button>
+  <button data-m="type"><b>2. Type</b><span>English to French, typed. 90% marks the unit done. ${best('type')}</span></button>
+  <button data-m="listen"${hasSpeech?'':' disabled'}><b>3. Listen</b><span>${hasSpeech?(FV?'':'No French voice found on this device, so it may sound off. '):'Not supported in this browser. '}Hear it, then pick the meaning. ${best('listen')}</span></button>`;
+ $('uModes').onclick=e=>{const b=e.target.closest('[data-m]');if(b&&!b.disabled)startRun(cur.id,b.dataset.m);};
+ window.scrollTo(0,0);
+}
+$('uBack').onclick=()=>{show('menu');drawMenu();};
+
+/* ---------- running ---------- */
+let R=null;
+function pool(unitId){
+ if(unitId){const u=U(unitId);
+  if(u.round==='n100'){const hard=u.items.filter(x=>x.v>=70&&x.v<100),easy=u.items.filter(x=>x.v<70||x.v===100);return shuf([...shuf(hard).slice(0,12),...shuf(easy).slice(0,8)]);}
+  return shuf(u.items).slice(0,20);}
+ const items=UNITS.filter(u=>done(u.id)).flatMap(u=>u.items.map(x=>Object.assign({u:u.id},x)));
+ return shuf(items).slice(0,20);
+}
+function startRun(unitId,mode){
+ R={unit:unitId,mode,items:pool(unitId),i:0,score:0,miss:[],t0:Date.now(),lock:false};
+ $('rMode').textContent=(unitId?`Unit ${U(unitId).no} · `:'Mixed review · ')+{pick:'Pick',type:'Type',listen:'Listen'}[mode];
+ show('run');ask();
+}
+function distractors(item,src,n,field){
+ let cands;
+ if(item.kind==='num'){const v=item.v,vs=src.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),near=[v+10,v-10,v+1,v-1,v+20,v-20,v+9,v-9,v+2,v-2].filter(x=>x>=lo&&x<=hi&&x!==v);cands=shuf(near).map(x=>({fr:num(x),en:String(x)}));}
+ else cands=shuf(src.filter(x=>x.fr!==item.fr&&x.en!==item.en));
+ const out=[],seen=new Set([item[field]]);
+ for(const c of cands){if(out.length>=n)break;if(!seen.has(c[field])){seen.add(c[field]);out.push(c[field]);}}
+ return out;
+}
+function ask(){
+ const item=R.items[R.i];R.lock=false;R.dir=null;
+ $('rPos').textContent=`${R.i+1} / ${R.items.length}`;$('rBar').style.width=(R.i/R.items.length*100)+'%';
+ $('flash').textContent='';$('flash').className='flash';$('ans').value='';$('ans').className='ans';
+ $('replay').classList.toggle('hide',R.mode!=='listen');
+ const src=item.u?U(item.u).items:U(R.unit).items;
+ if(R.mode==='type'||(R.mode==='listen'&&item.kind==='num')){
+  $('typeBox').classList.remove('hide');$('choices').innerHTML='';
+  if(R.mode==='type'){$('q').textContent=item.en;$('ctx').textContent='in French';$('help').textContent='Enter to check. Esc if you don\'t know it.';}
+  else{$('q').textContent='Which number?';$('ctx').textContent='type it in digits';$('help').textContent='Enter to check. Esc if you don\'t know it.';say(item.fr,true);}
+  $('ans').focus();return;
+ }
+ $('typeBox').classList.add('hide');
+ let prompt,ctx,right,opts;
+ if(R.mode==='listen'){prompt='Listen';ctx='what does it mean?';right=item.en;opts=[item.en,...distractors(item,src,3,'en')];say(item.fr,true);R.dir='fe';}
+ else if(item.opts){prompt=item.en;ctx='which is right?';right=item.fr;opts=item.opts.slice();R.dir='ef';}
+ else if(Math.random()<.5){prompt=item.en;ctx='in French';right=item.fr;opts=[item.fr,...distractors(item,src,3,'fr')];R.dir='ef';}
+ else{prompt=item.fr;ctx='in English';right=item.en;opts=[item.en,...distractors(item,src,3,'en')];R.dir='fe';}
+ $('q').textContent=prompt;$('ctx').textContent=ctx;
+ R.right=right;opts=shuf(opts);
+ $('choices').innerHTML=opts.map((o,k)=>`<button data-o="${esc(o)}"><span class="mu" style="font-size:13px;margin-right:8px">${k+1}</span>${esc(o)}</button>`).join('');
+ $('help').textContent='Click, or press 1 to '+opts.length+'.';
+}
+function result(ok,close,item,given){
+ R.lock=true;
+ if(ok){R.score++;$('flash').className='flash good';$('flash').innerHTML=close?`Right. Check the spelling: <b>${esc(item.fr)}</b>`:`Right. <small>${esc(item.fr)} = ${esc(item.en)}</small>`;}
+ else{R.miss.push({fr:item.fr,en:item.en,y:given});$('flash').className='flash bad';$('flash').innerHTML=`<b>${esc(item.fr)}</b> = ${esc(item.en)}`;}
+ if(R.mode!=='listen')say(item.fr);
+ setTimeout(()=>{R.i++;if(R.i>=R.items.length)finish();else ask();},ok&&!close?900:2200);
+}
+$('choices').onclick=e=>{
+ const b=e.target.closest('[data-o]');if(!b||R.lock)return;
+ const item=R.items[R.i],ok=b.dataset.o===R.right;
+ $('choices').querySelectorAll('button').forEach(x=>{if(x.dataset.o===R.right)x.classList.add('right');});
+ if(!ok)b.classList.add('wrong');
+ result(ok,false,item,b.dataset.o);
+};
+document.addEventListener('keydown',e=>{
+ if($('run').classList.contains('hide')||R.lock)return;
+ if(!$('choices').innerHTML)return;
+ const k=+e.key;if(k>=1&&k<=4){const b=$('choices').querySelectorAll('button')[k-1];if(b)b.click();}
+});
+$('ans').addEventListener('keydown',e=>{
+ if(R.lock)return;const item=R.items[R.i];
+ if(e.key==='Enter'){e.preventDefault();const v=$('ans').value;if(!v.trim())return;
+  if(R.mode==='listen'){const ok=parseInt(v,10)===item.v;$('ans').classList.add(ok?'ok':'bad');result(ok,false,item,v);return;}
+  const j=judge(item,v);$('ans').classList.add(j==='wrong'?'bad':'ok');result(j!=='wrong',j==='close',item,v);}
+ if(e.key==='Escape'){e.preventDefault();$('ans').classList.add('bad');result(false,false,item,'(skipped)');}
+});
+$('acc').innerHTML=['é','è','ê','à','â','ç','ù','û','î','ô','ë','œ'].map(c=>`<button type="button" data-a="${c}">${c}</button>`).join('');
 $('acc').onmousedown=e=>e.preventDefault();
 $('acc').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=$('ans'),s=a.selectionStart,v=a.value;a.value=v.slice(0,s)+b.dataset.a+v.slice(a.selectionEnd);a.selectionStart=a.selectionEnd=s+1;a.focus();};
+$('replay').onclick=()=>{const item=R.items[R.i];say(item.fr,true);if(!$('typeBox').classList.contains('hide'))$('ans').focus();};
+$('stop').onclick=()=>{if(R.i>0)finish(true);else{back();}};
 
-let R=null,tm=null;
-function next(){
- if(S.mode==='conj'){
-  const v=pick(VSETS[S.vset]),t=pick(S.tenses),i=Math.floor(Math.random()*6),F=forms(v);
-  const pr=t==='subjonctif'?(i===0?'que je':i===2?"qu'il":i===5?"qu'ils":'que '+P[i]):P[i];
-  R.cur={q:`${v} · ${pr}`,ctx:`${t}${t==='passé composé'?' (auxiliary + participle)':''} · ${F.en}`,ok:F[t][i],show:F[t][i][0],label:`${v}, ${t}, ${pr}`};
- }else{
-  const th=pick(S.themes),[en,fr]=pick(VOC[th]),ok=Array.isArray(fr)?fr:[fr];
-  R.cur={q:en,ctx:th,ok,show:ok[0],label:en};
- }
- $('q').textContent=R.cur.q;$('ctx').textContent=R.cur.ctx;$('ans').value='';$('ans').className='ans';
+function finish(early){
+ const n=early?R.i:R.items.length,pct=n?Math.round(R.score/n*100):0;
+ const mins=Math.max(1,Math.round((Date.now()-R.t0)/60000));R.mins=mins;
+ show('end');$('rBar').style.width='100%';
+ $('endMode').textContent=$('rMode').textContent;$('endScore').textContent=pct+'%';
+ let note=`${R.score} out of ${n} right.`;
+ if(R.unit&&!early){const p=prog(R.unit),prev=p[R.mode];p[R.mode]=Math.max(prev||0,pct);save();
+  if(R.mode==='type'&&pct>=90)note+=prev>=90?' Still solid.':' Unit done. Move to the next one, and come back to this one in a few days.';
+  else if(R.mode==='pick'&&pct>=90)note+=' Good. Now try Type.';
+  else if(pct<70)note+=' Read the unit page again, then go again.';}
+ if(early)note+=' Stopped early, so it isn\'t saved.';
+ $('endNote').textContent=note;
+ $('endMiss').innerHTML=R.miss.length?'<tr><th>French</th><th>English</th><th>You put</th></tr>'+R.miss.map(m=>`<tr><td><b>${esc(m.fr)}</b></td><td>${esc(m.en)}</td><td class="mu">${esc(m.y)}</td></tr>`).join(''):'';
+ $('endBack').textContent=R.unit?'Back to unit':'All units';
+ $('addTime').textContent=`Add ${mins} min to hours`;$('addTime').disabled=false;
 }
-function start(){
- R={score:0,n:0,miss:[],end:S.dur?Date.now()+S.dur*1000:0};show('run');$('score').textContent='0';$('flash').textContent='';$('flash').className='flash';
- next();$('ans').focus();clearInterval(tm);if(S.dur){tm=setInterval(tick,200);tick();}else $('time').textContent='Practice';
-}
-function tick(){const l=Math.max(0,Math.ceil((R.end-Date.now())/1000));$('time').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(l<=0)finish();}
-function check(){
- const v=$('ans').value;if(!v.trim())return;R.n++;
- const exact=R.cur.ok.some(o=>norm(o,true)===norm(v,true)),loose=R.cur.ok.some(o=>norm(o,false)===norm(v,false));
- if(exact||(!S.strict&&loose)){R.score++;$('score').textContent=R.score;$('flash').className='flash good';$('flash').textContent=exact?'':`Accent: ${R.cur.show}`;$('ans').classList.add('ok');setTimeout(next,exact?120:900);}
- else{R.miss.push({l:R.cur.label,a:R.cur.show,y:v});$('flash').className='flash bad';$('flash').textContent=`${R.cur.show}`;$('ans').classList.add('bad');setTimeout(next,1300);}
-}
-$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}if(e.key==='Escape'){e.preventDefault();R.miss.push({l:R.cur.label,a:R.cur.show,y:'(skipped)'});$('flash').className='flash bad';$('flash').textContent=R.cur.show;setTimeout(next,1100);}});
-function finish(){
- clearInterval(tm);const k=keyOf(),h=S.hist[k]=S.hist[k]||[],prev=h.length?Math.max(...h):null;if(S.dur){h.push(R.score);if(h.length>200)h.shift();save();}
- show('end');$('endMode').textContent=(S.mode==='conj'?'Conjugation':'Vocabulary')+(S.dur?` · ${S.dur/60} min`:'');$('endScore').textContent=R.score;
- $('endNote').textContent=!S.dur?`${R.score} right out of ${R.n} tried.`:prev===null?'First score.':R.score>prev?`New best, up from ${prev}.`:`Best is ${prev}.`;
- $('endMiss').innerHTML=R.miss.length?'<tr><th>Question</th><th>You wrote</th><th>Answer</th></tr>'+R.miss.slice(-12).map(m=>`<tr><td>${m.l}</td><td class="mu">${m.y.replace(/</g,'&lt;')}</td><td>${m.a}</td></tr>`).join(''):'';
-}
-$('start').onclick=start;$('again').onclick=start;$('stop').onclick=finish;$('back').onclick=()=>{show('menu');drawMenu();};
+$('addTime').onclick=()=>{S.log.push({d:ymd(new Date()),m:R.mins});save();$('addTime').textContent='Added';$('addTime').disabled=true;};
+$('again').onclick=()=>startRun(R.unit,R.mode);
+function back(){if(R&&R.unit)openUnit(R.unit);else{show('menu');drawMenu();}}
+$('endBack').onclick=back;
 drawMenu();
 </script>
 </body>

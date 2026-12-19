@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>French B1 Drill</title>
+<style>
+:root{--bg:#0b0f14;--pn:#141a22;--pn2:#1b232e;--ln:#26303d;--tx:#f2f5f8;--mu:#8b98a8;--g:#34d399;--r:#f87171;--y:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;background:var(--pn2);padding:9px 16px;min-height:42px}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--ac);color:#0b0f14;font-weight:700}
+button.on,button[aria-pressed="true"]{background:var(--ac);color:#0b0f14;font-weight:600}
+input,textarea,select{background:#0b0f14;border:1.5px solid var(--ln);border-radius:8px;padding:9px 11px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ac)}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+header h1{font-size:26px;font-weight:650;margin:0}
+header span{color:var(--mu);font-size:14px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:20px;margin-bottom:16px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--mu);margin:0 0 12px;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mu{color:var(--mu)}
+.big{font-size:clamp(26px,5vw,44px);font-weight:650;text-align:center;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--pn2);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--mu);font-size:13px}
+.hide{display:none!important}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 6px;border-bottom:1px solid var(--ln);text-align:left}
+th{color:var(--mu);font-weight:600;font-size:13px}
+svg text{fill:var(--mu);font-size:11px}
+
+:root{--ac:#818cf8}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.q{font-size:clamp(24px,4.5vw,38px);font-weight:600;text-align:center;margin:26px 0 6px}
+.ctx{text-align:center;color:var(--mu);min-height:1.5em;margin-bottom:16px}
+.ans{display:block;margin:0 auto;width:min(380px,92%);font:600 26px/1.2 inherit;text-align:center;padding:12px;border-radius:12px}
+.ans.ok{border-color:var(--g)}.ans.bad{border-color:var(--r)}
+.acc{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.acc button{min-width:42px;padding:6px 10px;min-height:38px}
+.flash{text-align:center;min-height:1.5em;margin-top:12px}
+.flash.good{color:var(--g)}.flash.bad{color:var(--y)}
+.opts button{font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>French B1 Drill</h1><span>conjugation and vocabulary against the clock · <a href="./" style="color:var(--mu)">back to the start</a></span></header>
+<div class="tabs"><button id="tConj" aria-pressed="true">Conjugation</button><button id="tVoc" aria-pressed="false">Vocabulary</button></div>
+
+<section id="menu" class="card">
+ <div id="conjOpts">
+  <h2>Tenses</h2><div class="row opts" id="tenses"></div>
+  <h2 style="margin-top:16px">Verbs</h2><div class="row opts" id="vsets"></div>
+ </div>
+ <div id="vocOpts" class="hide">
+  <h2>Themes</h2><div class="row opts" id="themes"></div>
+  <p class="mu">Nouns need the article (le, la, l', les): gender matters at B1.</p>
+ </div>
+ <h2 style="margin-top:16px">Settings</h2>
+ <div class="row opts">
+  <div class="row" id="durs"></div>
+  <button id="accBtn"></button>
+ </div>
+ <div class="row" style="margin-top:16px"><button class="pri" id="start">Commencer</button><span class="mu" id="best"></span></div>
+</section>
+
+<section id="run" class="card hide">
+ <div class="row" style="justify-content:space-between;font-size:18px"><span>Score <b id="score">0</b></span><b id="time"></b></div>
+ <div class="q" id="q"></div>
+ <div class="ctx" id="ctx"></div>
+ <input class="ans" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" lang="fr" aria-label="Réponse">
+ <div class="acc" id="acc"></div>
+ <div class="flash" id="flash"></div>
+ <p class="mu" style="text-align:center;font-size:13px;margin-bottom:0">Enter to check. Esc to see the answer and move on.</p>
+ <div class="row" style="justify-content:center;margin-top:10px"><button id="stop">Stop</button></div>
+</section>
+
+<section id="end" class="card hide" style="text-align:center">
+ <div class="mu" id="endMode"></div><div class="big" id="endScore"></div><div class="mu" id="endNote"></div>
+ <table id="endMiss" style="margin-top:14px;text-align:left"></table>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="again">Encore</button><button id="back">Change settings</button></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const P=['je','tu','il','nous','vous','ils'];
+const END={pres_er:['e','es','e','ons','ez','ent'],pres_ir:['is','is','it','issons','issez','issent'],pres_re:['s','s','','ons','ez','ent'],
+ imp:['ais','ais','ait','ions','iez','aient'],fut:['ai','as','a','ons','ez','ont'],cond:['ais','ais','ait','ions','iez','aient'],subj:['e','es','e','ions','iez','ent']};
+const AV=['ai','as','a','avons','avez','ont'],ET=['suis','es','est','sommes','êtes','sont'];
+// regular verbs: [infinitive, group, english, auxiliary être?]
+const REG=[['parler','er','to speak'],['aimer','er','to like'],['travailler','er','to work'],['regarder','er','to watch'],['chercher','er','to look for'],['écouter','er','to listen'],['habiter','er','to live'],['donner','er','to give'],['trouver','er','to find'],['penser','er','to think'],['demander','er','to ask'],['oublier','er','to forget'],
+ ['arriver','er','to arrive',1],['rester','er','to stay',1],['entrer','er','to enter',1],['tomber','er','to fall',1],['rentrer','er','to go home',1],
+ ['finir','ir','to finish'],['choisir','ir','to choose'],['réussir','ir','to succeed'],['grandir','ir','to grow up'],['remplir','ir','to fill'],
+ ['vendre','re','to sell'],['attendre','re','to wait'],['répondre','re','to answer'],['entendre','re','to hear'],['perdre','re','to lose'],['descendre','re','to go down',1]];
+// irregular verbs: present, future/conditional stem, imperfect stem, subjunctive, past participle, être?
+const IRR={
+ 'être':{en:'to be',pres:['suis','es','est','sommes','êtes','sont'],fut:'ser',imp:'ét',subj:['sois','sois','soit','soyons','soyez','soient'],pp:'été'},
+ 'avoir':{en:'to have',pres:['ai','as','a','avons','avez','ont'],fut:'aur',imp:'av',subj:['aie','aies','ait','ayons','ayez','aient'],pp:'eu'},
+ 'aller':{en:'to go',pres:['vais','vas','va','allons','allez','vont'],fut:'ir',imp:'all',subj:['aille','ailles','aille','allions','alliez','aillent'],pp:'allé',etre:1},
+ 'faire':{en:'to do / make',pres:['fais','fais','fait','faisons','faites','font'],fut:'fer',imp:'fais',subj:['fasse','fasses','fasse','fassions','fassiez','fassent'],pp:'fait'},
+ 'pouvoir':{en:'to be able to',pres:['peux','peux','peut','pouvons','pouvez','peuvent'],fut:'pourr',imp:'pouv',subj:['puisse','puisses','puisse','puissions','puissiez','puissent'],pp:'pu'},
+ 'vouloir':{en:'to want',pres:['veux','veux','veut','voulons','voulez','veulent'],fut:'voudr',imp:'voul',subj:['veuille','veuilles','veuille','voulions','vouliez','veuillent'],pp:'voulu'},
+ 'devoir':{en:'to have to',pres:['dois','dois','doit','devons','devez','doivent'],fut:'devr',imp:'dev',subj:['doive','doives','doive','devions','deviez','doivent'],pp:'dû'},
+ 'savoir':{en:'to know (a fact)',pres:['sais','sais','sait','savons','savez','savent'],fut:'saur',imp:'sav',subj:['sache','saches','sache','sachions','sachiez','sachent'],pp:'su'},
+ 'venir':{en:'to come',pres:['viens','viens','vient','venons','venez','viennent'],fut:'viendr',imp:'ven',subj:['vienne','viennes','vienne','venions','veniez','viennent'],pp:'venu',etre:1},
+ 'prendre':{en:'to take',pres:['prends','prends','prend','prenons','prenez','prennent'],fut:'prendr',imp:'pren',subj:['prenne','prennes','prenne','prenions','preniez','prennent'],pp:'pris'},
+ 'mettre':{en:'to put',pres:['mets','mets','met','mettons','mettez','mettent'],fut:'mettr',imp:'mett',subj:['mette','mettes','mette','mettions','mettiez','mettent'],pp:'mis'},
+ 'dire':{en:'to say',pres:['dis','dis','dit','disons','dites','disent'],fut:'dir',imp:'dis',subj:['dise','dises','dise','disions','disiez','disent'],pp:'dit'},
+ 'voir':{en:'to see',pres:['vois','vois','voit','voyons','voyez','voient'],fut:'verr',imp:'voy',subj:['voie','voies','voie','voyions','voyiez','voient'],pp:'vu'},
+ 'partir':{en:'to leave',pres:['pars','pars','part','partons','partez','partent'],fut:'partir',imp:'part',subj:['parte','partes','parte','partions','partiez','partent'],pp:'parti',etre:1},
+ 'sortir':{en:'to go out',pres:['sors','sors','sort','sortons','sortez','sortent'],fut:'sortir',imp:'sort',subj:['sorte','sortes','sorte','sortions','sortiez','sortent'],pp:'sorti',etre:1},
+ 'lire':{en:'to read',pres:['lis','lis','lit','lisons','lisez','lisent'],fut:'lir',imp:'lis',subj:['lise','lises','lise','lisions','lisiez','lisent'],pp:'lu'},
+ 'écrire':{en:'to write',pres:['écris','écris','écrit','écrivons','écrivez','écrivent'],fut:'écrir',imp:'écriv',subj:['écrive','écrives','écrive','écrivions','écriviez','écrivent'],pp:'écrit'},
+ 'connaître':{en:'to know (a person, place)',pres:['connais','connais','connaît','connaissons','connaissez','connaissent'],fut:'connaîtr',imp:'connaiss',subj:['connaisse','connaisses','connaisse','connaissions','connaissiez','connaissent'],pp:'connu'},
+ 'boire':{en:'to drink',pres:['bois','bois','boit','buvons','buvez','boivent'],fut:'boir',imp:'buv',subj:['boive','boives','boive','buvions','buviez','boivent'],pp:'bu'},
+ 'recevoir':{en:'to receive',pres:['reçois','reçois','reçoit','recevons','recevez','reçoivent'],fut:'recevr',imp:'recev',subj:['reçoive','reçoives','reçoive','recevions','receviez','reçoivent'],pp:'reçu'},
+};
+function regTables(inf,g){
+ const st=inf.slice(0,-2),pres=END['pres_'+g].map(e=>st+e),nous=pres[3].slice(0,-3),ils=pres[5].slice(0,-3);
+ const futSt=g==='re'?inf.slice(0,-1):inf;
+ return{pres,fut:futSt,imp:nous,subj:END.subj.map((e,i)=>(i===3||i===4?nous:ils)+e),pp:g==='er'?st+'é':g==='ir'?st+'i':st+'u'};
+}
+function forms(inf){
+ let t,etre=0,en;
+ if(IRR[inf]){t=IRR[inf];etre=t.etre||0;en=t.en;}else{const r=REG.find(x=>x[0]===inf);t=regTables(inf,r[1]);etre=r[3]||0;en=r[2];}
+ const aux=etre?ET:AV,pc=P.map((_,i)=>{const pp=t.pp;if(!etre)return[aux[i]+' '+pp];const base=aux[i]+' ';
+  return i<3?(i===2?[base+pp]:[base+pp,base+pp+'e']):(i===4?[base+pp,base+pp+'e',base+pp+'s',base+pp+'es']:i===3?[base+pp+'s',base+pp+'es']:[base+pp+'s']);});
+ return{en,
+  'présent':t.pres.map(x=>[x]),
+  'imparfait':END.imp.map(e=>[t.imp+e]),
+  'futur simple':END.fut.map(e=>[t.fut+e]),
+  'conditionnel':END.cond.map(e=>[t.fut+e]),
+  'subjonctif':t.subj.map(x=>[x]),
+  'passé composé':pc};
+}
+const TENSES=['présent','passé composé','imparfait','futur simple','conditionnel','subjonctif'];
+const VSETS={'Irregular':Object.keys(IRR),'Regular':REG.map(r=>r[0]),'All':[...Object.keys(IRR),...REG.map(r=>r[0])]};
+
+const VOC={
+ 'Work and study':[['the salary','le salaire'],['the meeting','la réunion'],['the boss',['le patron','le chef']],['the colleague',['le collègue','la collègue']],['the job interview',["l'entretien d'embauche","l'entretien"]],['the company',["l'entreprise",'la société']],['the skill','la compétence'],['the internship','le stage'],['the deadline',['la date limite',"l'échéance"]],['unemployment','le chômage'],['the degree (qualification)','le diplôme'],['the timetable',["l'emploi du temps"]],['the career','la carrière'],['training',['la formation']],['to apply (for a job)',['postuler','poser sa candidature']]],
+ 'Environment':[['pollution','la pollution'],['waste',['les déchets']],['recycling','le recyclage'],['climate change','le changement climatique'],['the environment',["l'environnement"]],['energy',["l'énergie"]],['the planet','la planète'],['drought','la sécheresse'],['to protect','protéger'],['to waste','gaspiller'],['renewable','renouvelable'],['the forest','la forêt']],
+ 'Health':[['the illness','la maladie'],['the doctor',['le médecin','le docteur']],['the prescription',["l'ordonnance"]],['the pain','la douleur'],['the flu','la grippe'],['to recover',['guérir','se rétablir']],['to sleep','dormir'],['stress','le stress'],['to lose weight','maigrir'],['the diet (to lose weight)','le régime'],['to feel ill',['se sentir mal','être malade']],['healthy (food)',['sain','saine']]],
+ 'Media and technology':[['the newspaper','le journal'],['the news',['les informations','les actualités','les infos']],['the screen',["l'écran"]],['the advert',['la publicité','la pub']],['social media',['les réseaux sociaux']],['to download','télécharger'],['the password','le mot de passe'],['the website','le site web'],['to share','partager'],['the mobile phone',['le portable','le téléphone portable']]],
+ 'Travel and housing':[['the flight','le vol'],['the luggage',['les bagages']],['the ticket','le billet'],['the train station','la gare'],['the neighbourhood','le quartier'],['the rent','le loyer'],['the flat',["l'appartement"]],['the landlord','le propriétaire'],['the tenant','le locataire'],['the stay (trip)','le séjour'],['to book',['réserver']],['abroad',["à l'étranger"]]],
+ 'Opinions and linking words':[['in my opinion',['à mon avis','selon moi']],['however',['cependant','pourtant','toutefois']],['on the other hand',['en revanche','par contre']],['therefore',['donc','par conséquent']],['although','bien que'],['it seems to me','il me semble'],['to agree',["être d'accord"]],['proud',['fier','fière']],['worried',['inquiet','inquiète']],['disappointed',['déçu','déçue']],['because of','à cause de'],['thanks to','grâce à']],
+ 'Society and money':[['the law','la loi'],['the government','le gouvernement'],['the election',["l'élection"]],['the citizen',['le citoyen','la citoyenne']],['poverty','la pauvreté'],['inequality',["l'inégalité",'les inégalités']],['the strike','la grève'],['the volunteer',['le bénévole','la bénévole']],['to vote','voter'],['the bank account','le compte bancaire'],['to save (money)','économiser'],['to borrow','emprunter'],['to lend','prêter'],['the debt','la dette'],['expensive','cher'],['cheap',['bon marché','pas cher']]],
+};
+
+const KEY='frenchdrill.v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.mode=S.mode||'conj';S.tenses=S.tenses||['présent','passé composé','imparfait','futur simple'];S.vset=S.vset||'Irregular';S.themes=S.themes||Object.keys(VOC);S.dur=S.dur||120;S.strict=!!S.strict;S.hist=S.hist||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const keyOf=()=>S.mode+'_'+S.dur;
+const norm=(s,strict)=>{s=s.toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim().replace(/\s*'\s*/g,"'");return strict?s:s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');};
+
+function drawMenu(){
+ $('tConj').setAttribute('aria-pressed',S.mode==='conj');$('tVoc').setAttribute('aria-pressed',S.mode==='voc');
+ $('conjOpts').classList.toggle('hide',S.mode!=='conj');$('vocOpts').classList.toggle('hide',S.mode!=='voc');
+ $('tenses').innerHTML=TENSES.map(t=>`<button data-t="${t}" aria-pressed="${S.tenses.includes(t)}">${t}</button>`).join('');
+ $('vsets').innerHTML=Object.keys(VSETS).map(v=>`<button data-v="${v}" aria-pressed="${S.vset===v}">${v}</button>`).join('');
+ $('themes').innerHTML=Object.keys(VOC).map(t=>`<button data-th="${t}" aria-pressed="${S.themes.includes(t)}">${t}</button>`).join('');
+ $('durs').innerHTML=[60,120,180,0].map(d=>`<button data-d="${d}" aria-pressed="${S.dur===d}">${d?d/60+' min':'No timer'}</button>`).join('');
+ $('accBtn').textContent=S.strict?'Accents: must be right':'Accents: forgiven (but shown)';
+ const h=S.hist[keyOf()]||[];$('best').textContent=h.length?`Best ${Math.max(...h)} · last ${h[h.length-1]}`:'';
+}
+const tog=(arr,x)=>{const n=arr.includes(x)?arr.filter(y=>y!==x):[...arr,x];return n.length?n:[x];};
+$('tConj').onclick=()=>{S.mode='conj';save();drawMenu();show('menu');};
+$('tVoc').onclick=()=>{S.mode='voc';save();drawMenu();show('menu');};
+$('tenses').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tenses=tog(S.tenses,b.dataset.t);save();drawMenu();}};
+$('vsets').onclick=e=>{const b=e.target.closest('[data-v]');if(b){S.vset=b.dataset.v;save();drawMenu();}};
+$('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(b){S.themes=tog(S.themes,b.dataset.th);save();drawMenu();}};
+$('durs').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.dur=+b.dataset.d;save();drawMenu();}};
+$('accBtn').onclick=()=>{S.strict=!S.strict;save();drawMenu();};
+const show=id=>['menu','run','end'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+
+$('acc').innerHTML=['é','è','ê','à','â','ç','ù','û','î','ï','ô','ë','œ'].map(c=>`<button type="button" data-a="${c}">${c}</button>`).join('');
+$('acc').onmousedown=e=>e.preventDefault();
+$('acc').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=$('ans'),s=a.selectionStart,v=a.value;a.value=v.slice(0,s)+b.dataset.a+v.slice(a.selectionEnd);a.selectionStart=a.selectionEnd=s+1;a.focus();};
+
+let R=null,tm=null;
+function next(){
+ if(S.mode==='conj'){
+  const v=pick(VSETS[S.vset]),t=pick(S.tenses),i=Math.floor(Math.random()*6),F=forms(v);
+  const pr=t==='subjonctif'?(i===0?'que je':i===2?"qu'il":i===5?"qu'ils":'que '+P[i]):P[i];
+  R.cur={q:`${v} · ${pr}`,ctx:`${t}${t==='passé composé'?' (auxiliary + participle)':''} · ${F.en}`,ok:F[t][i],show:F[t][i][0],label:`${v}, ${t}, ${pr}`};
+ }else{
+  const th=pick(S.themes),[en,fr]=pick(VOC[th]),ok=Array.isArray(fr)?fr:[fr];
+  R.cur={q:en,ctx:th,ok,show:ok[0],label:en};
+ }
+ $('q').textContent=R.cur.q;$('ctx').textContent=R.cur.ctx;$('ans').value='';$('ans').className='ans';
+}
+function start(){
+ R={score:0,n:0,miss:[],end:S.dur?Date.now()+S.dur*1000:0};show('run');$('score').textContent='0';$('flash').textContent='';$('flash').className='flash';
+ next();$('ans').focus();clearInterval(tm);if(S.dur){tm=setInterval(tick,200);tick();}else $('time').textContent='Practice';
+}
+function tick(){const l=Math.max(0,Math.ceil((R.end-Date.now())/1000));$('time').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');if(l<=0)finish();}
+function check(){
+ const v=$('ans').value;if(!v.trim())return;R.n++;
+ const exact=R.cur.ok.some(o=>norm(o,true)===norm(v,true)),loose=R.cur.ok.some(o=>norm(o,false)===norm(v,false));
+ if(exact||(!S.strict&&loose)){R.score++;$('score').textContent=R.score;$('flash').className='flash good';$('flash').textContent=exact?'':`Accent: ${R.cur.show}`;$('ans').classList.add('ok');setTimeout(next,exact?120:900);}
+ else{R.miss.push({l:R.cur.label,a:R.cur.show,y:v});$('flash').className='flash bad';$('flash').textContent=`${R.cur.show}`;$('ans').classList.add('bad');setTimeout(next,1300);}
+}
+$('ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}if(e.key==='Escape'){e.preventDefault();R.miss.push({l:R.cur.label,a:R.cur.show,y:'(skipped)'});$('flash').className='flash bad';$('flash').textContent=R.cur.show;setTimeout(next,1100);}});
+function finish(){
+ clearInterval(tm);const k=keyOf(),h=S.hist[k]=S.hist[k]||[],prev=h.length?Math.max(...h):null;if(S.dur){h.push(R.score);if(h.length>200)h.shift();save();}
+ show('end');$('endMode').textContent=(S.mode==='conj'?'Conjugation':'Vocabulary')+(S.dur?` · ${S.dur/60} min`:'');$('endScore').textContent=R.score;
+ $('endNote').textContent=!S.dur?`${R.score} right out of ${R.n} tried.`:prev===null?'First score.':R.score>prev?`New best, up from ${prev}.`:`Best is ${prev}.`;
+ $('endMiss').innerHTML=R.miss.length?'<tr><th>Question</th><th>You wrote</th><th>Answer</th></tr>'+R.miss.slice(-12).map(m=>`<tr><td>${m.l}</td><td class="mu">${m.y.replace(/</g,'&lt;')}</td><td>${m.a}</td></tr>`).join(''):'';
+}
+$('start').onclick=start;$('again').onclick=start;$('stop').onclick=finish;$('back').onclick=()=>{show('menu');drawMenu();};
+drawMenu();
+</script>
+</body>
+</html>
