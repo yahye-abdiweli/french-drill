@@ -79,12 +79,15 @@ a.nat{background:rgba(129,140,248,.18);color:#c7d2fe}
 .hrs input[type=number]{width:90px}
 details summary{cursor:pointer;color:var(--mu);margin-top:12px}
 footer{color:var(--mu);font-size:13px;margin-top:20px}
+.clock{margin-left:auto;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+.clock i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ln);margin-right:6px;vertical-align:1px}
+.clock.on i{background:var(--g)}
 footer a{color:var(--mu)}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>French from zero</h1><span>learn it, then drill it. One unit at a time.</span></header>
+<header><h1>French from zero</h1><span>learn it, then drill it. One unit at a time.</span><span id="clock" class="clock" title="Time on this site is counted only while this tab is open, in front, and you have done something in the last 60 seconds."></span></header>
 
 <section id="menu">
  <div class="card">
@@ -122,7 +125,7 @@ footer a{color:var(--mu)}
 <section id="end" class="card hide" style="text-align:center">
  <div class="mu" id="endMode"></div><div class="big" id="endScore"></div><div id="endNote" class="mu"></div>
  <table id="endMiss" style="margin-top:14px;text-align:left"></table>
- <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="again">Again</button><button id="endBack">Back to unit</button><button id="addTime"></button></div>
+ <div class="row" style="justify-content:center;margin-top:16px"><button class="pri" id="again">Again</button><button id="endBack">Back to unit</button></div>
 </section>
 
 <footer>Every unit lists what it was checked against. Native audio comes from Forvo. A teacher or a French speaker correcting you is still the real test, especially for speaking.<br>Already past the basics? <a href="b1.html">B1 drill</a></footer>
@@ -269,6 +272,41 @@ $('sayBtn').onclick=()=>{S.say=!S.say;save();drawMenu();};
 $('accBtn').onclick=()=>{S.strict=!S.strict;save();drawMenu();};
 $('review').onclick=()=>startRun(null,'type');
 
+/* ---------- automatic time on site ----------
+ Counts a second only when all of these are true at that moment:
+ the tab is visible, the window has focus, and you clicked, typed, scrolled or moved
+ the mouse in the last 60 seconds (or the French voice is playing).
+ Gaps longer than 2 seconds (laptop asleep, tab frozen) are never counted.
+ Seconds are added to a separate store and merged on save, so two tabs can't double count:
+ only the focused tab counts. */
+const TKEY='frenchzero.time.v1',IDLE=60000;
+let lastAct=Date.now(),lastTick=Date.now(),pend=0,counting=false;
+const readT=()=>{try{return JSON.parse(localStorage.getItem(TKEY))||{};}catch(e){return {};}};
+function flushT(){
+ if(pend<=0)return;
+ const t=readT(),d=ymd(new Date());t[d]=(t[d]||0)+pend;pend=0;
+ try{localStorage.setItem(TKEY,JSON.stringify(t));}catch(e){}
+}
+const autoSec=d=>{const t=readT();return (t[d]||0)+(d===ymd(new Date())?pend:0);};
+['pointerdown','pointermove','keydown','wheel','scroll','touchstart','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now();},{passive:true,capture:true}));
+function tickT(){
+ const now=Date.now(),dt=now-lastTick;lastTick=now;
+ const speaking=hasSpeech&&speechSynthesis.speaking;
+ counting=document.visibilityState==='visible'&&document.hasFocus()&&(now-lastAct<IDLE||speaking);
+ if(counting&&dt>0&&dt<=2000)pend+=dt/1000;
+ if(pend>=5)flushT();
+ const today=Math.floor(autoSec(ymd(new Date()))/60);
+ $('clock').className='clock'+(counting?' on':'');
+ $('clock').innerHTML=`<i></i>${counting?'Counting':'Paused'} · ${today} min today`;
+ const el=document.getElementById('siteToday');if(el)el.textContent=today+' min';
+}
+setInterval(tickT,1000);
+addEventListener('visibilitychange',()=>{tickT();flushT();});
+addEventListener('pagehide',()=>{tickT();flushT();});
+addEventListener('blur',()=>{tickT();flushT();});
+addEventListener('focus',()=>{lastTick=Date.now();lastAct=Date.now();});
+addEventListener('storage',e=>{if(e.key===TKEY&&!$('menu').classList.contains('hide'))drawHours();});
+
 /* ---------- hours ---------- */
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -277,9 +315,12 @@ const h1=x=>(Math.round(x*10)/10).toFixed(1);
 const CHECKS=[['A1',90],['A2',190],['B1',375]];
 function drawHours(){
  const today=new Date();today.setHours(0,0,0,0);
- const st=pd(S.start),tot=S.log.reduce((a,e)=>a+e.m,0)/60;
+ flushT();const T=readT(),autoTot=Object.values(T).reduce((a,x)=>a+x,0)/3600;
+ const st=pd(S.start),tot=S.log.reduce((a,e)=>a+e.m,0)/60+autoTot;
  const mon=new Date(today);mon.setDate(today.getDate()-((today.getDay()+6)%7));
- const wk=S.log.filter(e=>pd(e.d)>=mon&&pd(e.d)<=today).reduce((a,e)=>a+e.m,0)/60;
+ const inWk=d=>pd(d)>=mon&&pd(d)<=today;
+ const wk=S.log.filter(e=>inWk(e.d)).reduce((a,e)=>a+e.m,0)/60+Object.entries(T).filter(([d])=>inWk(d)).reduce((a,[,x])=>a+x,0)/3600;
+ const siteToday=Math.floor((T[ymd(today)]||0)/60),siteWk=Object.entries(T).filter(([d])=>inWk(d)).reduce((a,[,x])=>a+x,0)/3600;
  let status;
  if(today<st)status=`<span class="mu">Plan starts ${fmt(st)}.</span>`;
  else{const days=Math.round((today-st)/864e5)+1,exp=Math.min(375,days/7*S.wk),gap=tot-exp;
@@ -288,11 +329,11 @@ function drawHours(){
   return `<tr><td><b>${l}</b></td><td>~${h} h</td><td>${fmt(d)}</td><td>${tot>=h?'<span class="ok-t">reached</span>':h1(h-tot)+' h to go'}</td></tr>`;}).join('');
  const recent=S.log.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,6);
  $('hrs').innerHTML=`<h2>Study hours</h2>
- <div class="stats"><div class="stat"><b>${h1(wk)} / ${S.wk}</b><span>hours this week</span></div><div class="stat"><b>${h1(tot)}</b><span>hours in total</span></div></div>
+ <div class="stats"><div class="stat"><b>${h1(wk)} / ${S.wk}</b><span>hours this week</span></div><div class="stat"><b>${h1(tot)}</b><span>hours in total</span></div><div class="stat"><b id="siteToday">${siteToday} min</b><span>on this site today (${h1(siteWk)} h this week)</span></div></div>
  <p style="margin:12px 0">${status}</p>
  <table><tr><th>Level</th><th>Hours</th><th>Plan date</th><th></th></tr>${rows}</table>
- <p class="mu" style="font-size:13px">Count lessons, Anki and anything you do here. Audio on the bus is extra and doesn't count.</p>
- <div class="row"><input type="number" id="hMin" min="5" max="600" step="5" placeholder="mins" aria-label="Minutes"><input type="date" id="hDate" value="${ymd(today)}" aria-label="Date"><button class="pri" id="hAdd">Add</button></div>
+ <p class="mu" style="font-size:13px">Time on this site is counted for you, but only while the tab is in front and you've done something in the last minute. Leave it open while you do something else and it stops. Time on Forvo isn't counted either. Add anything you do off this site below (lessons, Anki). Audio on the bus doesn't count.</p>
+ <div class="row"><input type="number" id="hMin" min="5" max="600" step="5" placeholder="mins" aria-label="Minutes off this site"><input type="date" id="hDate" value="${ymd(today)}" aria-label="Date"><button class="pri" id="hAdd">Add</button></div>
  ${recent.length?`<table style="margin-top:10px">${recent.map(e=>`<tr><td>${fmt(pd(e.d))}</td><td>${e.m} min</td><td style="text-align:right"><button class="say" data-del="${S.log.indexOf(e)}" aria-label="Remove">Remove</button></td></tr>`).join('')}</table>`:''}
  <details><summary>Change plan</summary><div class="row" style="margin-top:10px"><label>Start <input type="date" id="pStart" value="${S.start}"></label><label>Hours a week <input type="number" id="pWk" min="1" max="40" value="${S.wk}"></label></div></details>`;
  $('hAdd').onclick=()=>{const m=Math.round(+$('hMin').value),d=$('hDate').value;if(!m||m<1||!d)return;S.log.push({d,m});save();drawHours();};
@@ -413,9 +454,9 @@ function finish(early){
  $('endNote').textContent=note;
  $('endMiss').innerHTML=R.miss.length?'<tr><th>French</th><th>English</th><th>You put</th></tr>'+R.miss.map(m=>`<tr><td><b>${esc(m.fr)}</b></td><td>${esc(m.en)}</td><td class="mu">${esc(m.y)}</td></tr>`).join(''):'';
  $('endBack').textContent=R.unit?'Back to unit':'All units';
- $('addTime').textContent=`Add ${mins} min to hours`;$('addTime').disabled=false;
+ 
 }
-$('addTime').onclick=()=>{S.log.push({d:ymd(new Date()),m:R.mins});save();$('addTime').textContent='Added';$('addTime').disabled=true;};
+
 $('again').onclick=()=>startRun(R.unit,R.mode);
 function back(){if(R&&R.unit)openUnit(R.unit);else{show('menu');drawMenu();}}
 $('endBack').onclick=back;
