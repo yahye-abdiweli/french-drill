@@ -243,13 +243,14 @@ VS.rate=VS.rate||0.85;
 const vsave=()=>{try{localStorage.setItem(VKEY,JSON.stringify(VS));}catch(e){}};
 // Best first. Names from the readium voice list (github.com/readium/speech).
 const FEM_FR=[/Vivienne/i,/Denise/i,/Eloise/i,/^Google français$/i,/Google français 4/i,/Google français 2/i,/Google français 1\b/i,/fr-fr-x-frc/i,/fr-fr-x-fra/i,/fr-fr-x-vlf/i,/Audrey/i,/Aur[ée]lie/i,/^Marie\b/i,/Julie/i,/Hortens?ce/i];
-const FEM_OTHER=/Charline|Ariane|Sylvie|Aude\b|Chantal|Am[ée]lie|Caroline|fr-ca-x-caa|fr-ca-x-cac/i;
-const MALE=/Thomas|Nicolas|Remy|Henri|Gerard|Fabrice|Antoine|\bJean\b|Thierry|\bPaul\b|Claude|Guillaume|Jacques|Daniel|fr-fr-x-frd|fr-fr-x-frb|fr-ca-x-cab|fr-ca-x-cad|Google français [35]/i;
+const FEM_OTHER=/\bFlo\b|Sandy|Shelley|Grandma|Charline|Ariane|Sylvie|Aude\b|Chantal|Am[ée]lie|Caroline|fr-ca-x-caa|fr-ca-x-cac/i;
+const MALE=/Eddy|Reed|Rocko|Grandpa|Thomas|Nicolas|Remy|Henri|Gerard|Fabrice|Antoine|\bJean\b|Thierry|\bPaul\b|Claude|Guillaume|Jacques|Daniel|fr-fr-x-frd|fr-fr-x-frb|fr-ca-x-cab|fr-ca-x-cad|Google français [35]/i;
 const vGender=v=>FEM_FR.some(r=>r.test(v.name))||FEM_OTHER.test(v.name)?'female':MALE.test(v.name)?'male':'';
 const vRegion=v=>{const l=v.lang.replace('_','-').toUpperCase();return l.endsWith('-FR')?'France':l.endsWith('-CA')?'Canada':l.endsWith('-BE')?'Belgium':l.endsWith('-CH')?'Switzerland':l;};
 function vRank(v){
  const good=/Enhanced|Premium|Natural|Online/i.test(v.name)?-.5:0;
  const i=FEM_FR.findIndex(r=>r.test(v.name));if(i>=0)return i+good;
+ if(/\(French \(/.test(v.name))return 95; // Apple's novelty voices (Flo, Sandy, Grandma...) sound robotic
  const g=vGender(v),fr=/-FR$/i.test(v.lang.replace('_','-'));
  if(fr&&g==='female')return 40+good;if(fr&&!g)return 50+good;if(g==='female')return 60+good;if(fr)return 80+good;return 90+good;
 }
